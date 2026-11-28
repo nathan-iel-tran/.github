@@ -15,7 +15,11 @@ The job SHALL check out the calling repo with full history and no persisted cred
 - **THEN** the job fails with an `::error` annotation on that line
 
 ### Requirement: Skips
-The job SHALL NOT run when the PR author's user type is `Bot` or when the PR carries the label `comments-ok`. The workflow SHALL NOT add or remove any label. Callers SHALL trigger on `labeled` and `unlabeled` so the label takes effect.
+The job SHALL NOT run when the PR author is `dependabot[bot]` or `renovate[bot]`, or when the PR carries the label `comments-ok`. Other bots and agent Apps SHALL be checked. Agents SHALL NOT apply `comments-ok`. The workflow SHALL NOT add or remove any label. Callers SHALL trigger on `labeled` and `unlabeled` so the label takes effect.
+
+#### Scenario: Agent App PR
+- **WHEN** a non-dependabot bot opens a PR adding a narrating comment
+- **THEN** the job runs and fails
 
 #### Scenario: Human override
 - **WHEN** a human adds `comments-ok` to a failing PR

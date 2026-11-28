@@ -5,7 +5,7 @@ Default community health files for every `nathanielgtran` repo that doesn't defi
 - `PULL_REQUEST_TEMPLATE.md`: fleet PR template (What / Why / Proof / Risk + rollback / Checklist). GitHub pre-fills it on new PRs.
 - `.github/workflows/pr-template-check.yml`: reusable workflow that fails a PR whose body is missing a section or leaves one empty. Bot PRs are skipped.
 - `scripts/check-pr-body.sh`: the checker. Tests: `bash tests/test-check-pr-body.sh`.
-- `.github/workflows/comment-check.yml`: reusable workflow that fails a PR adding comments outside the allowlist. Bot PRs and PRs labelled `comments-ok` are skipped.
+- `.github/workflows/comment-check.yml`: reusable workflow that fails a PR adding comments outside the allowlist. Dependabot and Renovate PRs and PRs labelled `comments-ok` are skipped; other bots and agent Apps are checked.
 - `scripts/check-comments.sh`, `scripts/comment-scan.awk`: the checker. Tests: `bash tests/test-check-comments.sh`.
 - `openspec/`: behaviour specs for the template, the checker and the workflow. Changes go in `openspec/changes/<id>/`; see `CLAUDE.md`.
 
@@ -51,13 +51,14 @@ jobs:
       ref: <same sha>
 ```
 
-Override: a human adds the `comments-ok` PR label; the job is skipped. The check never applies the label. Run locally with `bash scripts/check-comments.sh origin/main`.
+Override: a human adds the `comments-ok` PR label; the job is skipped. The check never applies the label, and agents must never add `comments-ok` themselves. Callers must list `labeled` and `unlabeled` in the trigger types or the label has no effect. Run locally with `bash scripts/check-comments.sh origin/main`.
 
 Known limits (heuristics, tuned to avoid false positives over misses):
 
 - Line-based scanning, not a parser. Regex literals containing `//` or `/*`, JSX text containing `//` not preceded by `:`, and shell strings the scanner mis-tracks can be misread.
 - Shell heredoc bodies, multi-line shell strings, YAML block scalars (`run: |`), Go raw strings and JS template literals are skipped, so a comment inside them is not seen.
-- Doc comments are accepted by position only (above any declaration, or any exported Go line); wording is not checked. A link or a doc position lets a poor comment through.
+- Doc comments are accepted by position only (above a declaration-looking line); wording is not checked. A link or a doc position lets a poor comment through.
+- Only the line with a link, and its run when the run is 3 lines or fewer, gets the link pass.
 - Python bare triple-quoted strings count as comments unless first in a module, directly after a `def`/`class` line, or after an assignment.
 - Trailing comments on an exported Go struct field line are accepted as field docs.
 - Only workflow yaml is scanned; other yaml and Markdown are ignored.

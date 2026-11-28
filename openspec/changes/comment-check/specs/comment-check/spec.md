@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Scope of inspection
-`scripts/check-comments.sh <base-ref> [<head-ref>]` SHALL inspect only lines added by `git diff <base-ref>...<head-ref>` (head defaults to `HEAD`) in files that are added, modified or renamed. It SHALL scan ts, tsx, js, jsx, mjs, cjs, mts, cts, py, go, sh, bash, css, sql and rs files, and yml/yaml files under `.github/workflows/`. It SHALL skip generated or vendored paths (node_modules, vendor, dist, testdata, `__generated__`, `*.min.js`, `*.min.css`, `*.pb.go`, `*_gen.go`, `*.generated.*`). It SHALL NOT flag a comment on a line the diff did not add. A missing argument or unknown base ref SHALL exit 2.
+`scripts/check-comments.sh <base-ref> [<head-ref>]` SHALL inspect only lines added by `git diff <base-ref>...<head-ref>` (head defaults to `HEAD`) in files that are added, modified or renamed. It SHALL scan ts, tsx, js, jsx, mjs, cjs, mts, cts, py, go, sh, bash, css, sql and rs files, and yml/yaml files under `.github/workflows/`. It SHALL skip generated or vendored paths (node_modules, vendor, dist, build, .next, coverage, testdata, `__generated__`, `*.min.js`, `*.min.css`, `*.pb.go`, `*_gen.go`, `*.gen.*`, `*.generated.*`, `*.d.ts`, lockfiles) and any file whose first 5 lines carry a generated header. It SHALL NOT flag a comment on a line the diff did not add. A missing argument or unknown base ref SHALL exit 2.
 
 #### Scenario: Old comment untouched
 - **WHEN** a file already has a narrating comment and the PR edits another line
@@ -27,7 +27,7 @@ The checker SHALL detect full-line comments and trailing comments for each langu
 - **THEN** they are not reported
 
 ### Requirement: Allowed comments
-The checker SHALL allow: a shebang on line 1; a run of comment lines in the first 40 lines containing copyright, license or SPDX wording; generated-file headers (`Code generated`, `DO NOT EDIT`, `@generated`); a comment (or the comment run it belongs to) containing an `http://` or `https://` link; TODO, FIXME, XXX or HACK carrying a ticket id (`ABC-123` or `#123`); doc comments followed directly by a code line (`/** */` in ts/js, `///` and `//!` in rs, Python docstrings as the first statement of a module, def or class or directly after an assignment, Go comment runs directly above an exported declaration, field or const entry, or above `package`); lint suppressions that give a reason; tool directives that take no reason; and, in workflows, a trailing yml comment that is only a version tag.
+The checker SHALL allow: a shebang on line 1; a run of comment lines in the first 40 lines containing `Copyright`, `SPDX-License-Identifier` or `Licensed under`; generated-file headers (`Code generated`, `DO NOT EDIT`, `@generated`); a comment line containing an `http://` or `https://` link, plus the other lines of its comment run when the run is at most 3 lines; TODO, FIXME, XXX or HACK (whole words) carrying a ticket id (`ABC-123` or `#123`, with word boundaries; keys such as UTF, SHA, ISO, RFC are not tickets); doc comments followed directly by a declaration line (keyword, method or property signature; `/** */` in ts/js, `///` and `//!` in rs, Python docstrings as the first statement of a module, def or class or directly after an assignment, Go comment runs directly above an exported declaration, or an exported field or const entry inside a type, const or var block, or above `package`); lint suppressions that give a reason; tool directives that take no reason (suppressions and directives are recognised only at the start of the comment text); and, in workflows, a trailing yml comment that is only a version tag. Python triple-quoted strings that are call arguments, list items or followed by `,` or `)` SHALL be strings, not comments.
 
 A suppression gives a reason when text follows the codes: `eslint-disable... -- reason`, `@ts-expect-error reason`, `@ts-ignore reason`, `# noqa: X reason`, `# type: ignore[x] reason`, `//nolint:x // reason`, `# shellcheck disable=SCxxxx reason`, `biome-ignore rule: reason`.
 
@@ -42,6 +42,10 @@ A suppression gives a reason when text follows the codes: `eslint-disable... -- 
 #### Scenario: Suppression without reason
 - **WHEN** an added line is `// eslint-disable-next-line no-console`
 - **THEN** it is reported as a suppression needing a reason
+
+#### Scenario: Long run with one link
+- **WHEN** a five-line comment run has a link on its first line only
+- **THEN** the lines without a link are reported
 
 #### Scenario: Vendor constraint with link
 - **WHEN** a comment says the endpoint rejects empty bodies and links the vendor docs
