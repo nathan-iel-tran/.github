@@ -7,4 +7,4 @@
 - chore-1: OpenSpec baseline: `pr-template`, `pr-body-check` and `pr-template-workflow` specs describing current behaviour, `openspec/config.yaml`, repo CLAUDE.md.
 - feat-3: `comment-check`: `check-comments.sh` fails PRs that add comments outside the allowlist (license, public API docs, linked constraints, ticketed TODOs, reasoned suppressions), reusable `comment-check.yml` workflow with `comments-ok` label skip, fixture tests, dogfooded in CI. Not rolled out to fleet repos yet.
 - feat-4: `pr-template` check also enforces PR hygiene: title `[TICKET-123|NO-TICKET] type(scope)?: description` (via `PR_TITLE` env, skipped when unset), no Claude footer, Claude co-author line or emoji in the body, `## Why` opens with an ID, and a Proof that is only a "tested locally" claim fails. Callers get it on their next pin bump.
-- fix-1: `check-comments.sh` accepts a tree (e.g. the empty tree `4b825dc6...`) or a base with no merge base as `<base>`, diffing two-dot, so a whole-repo scan works.
+- fix-1: `check-comments.sh` accepts a tree (e.g. the empty tree `4b825dc6...`) as `<base>`, diffing two-dot (a commit base keeps `base...head`), so a whole-repo scan works.

@@ -7,7 +7,7 @@ if [ $# -lt 1 ] || [ $# -gt 2 ]; then
 fi
 base="$1"
 head="${2:-HEAD}"
-if git rev-parse --verify --quiet "${base}^{commit}" >/dev/null && git merge-base "$base" "$head" >/dev/null 2>&1; then
+if git rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then
   range=("${base}...${head}")
 elif git rev-parse --verify --quiet "${base}^{tree}" >/dev/null; then
   range=("$base" "$head")
