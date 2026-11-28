@@ -1,6 +1,5 @@
 # Reusable workflow: fail a PR whose body skips the fleet PR template
-# (What / Why / Proof / Risk + rollback, each non-empty), and check the PR title,
-# attribution/emoji, the Why ID and the Proof content.
+# (What / Why / Proof / Risk + rollback, each non-empty).
 #
 # Caller (each repo, .github/workflows/pr-template.yml):
 #
