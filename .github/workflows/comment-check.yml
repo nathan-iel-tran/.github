@@ -1,0 +1,41 @@
+name: Comment check
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "nathanielgtran/.github ref to load the checker from; pin the same SHA as the uses: line."
+        required: false
+        type: string
+        default: main
+      runs_on:
+        description: "JSON runner label(s). Fleet default is the NUC; only this public repo overrides it."
+        required: false
+        type: string
+        default: '["self-hosted", "nuc"]'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(github.event.pull_request.labels.*.name, 'comments-ok')
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: nathanielgtran/.github
+          ref: ${{ inputs.ref }}
+          path: .comment-check
+          persist-credentials: false
+      - name: Check added lines for disallowed comments
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: bash .comment-check/scripts/check-comments.sh "origin/${BASE_REF}"
