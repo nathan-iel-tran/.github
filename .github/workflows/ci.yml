@@ -5,7 +5,7 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -21,11 +21,19 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tests/test-check-pr-body.sh
+      - run: bash tests/test-check-comments.sh
 
   # Dogfood: this repo's own PRs must pass the check, loaded from the PR head.
   pr-template:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/pr-template-check.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      runs_on: '"ubuntu-latest"'
+
+  comment-check:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/comment-check.yml
     with:
       ref: ${{ github.event.pull_request.head.sha }}
       runs_on: '"ubuntu-latest"'
