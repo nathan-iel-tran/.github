@@ -7,7 +7,11 @@ if [ $# -lt 1 ] || [ $# -gt 2 ]; then
 fi
 base="$1"
 head="${2:-HEAD}"
-if ! git rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then
+if git rev-parse --verify --quiet "${base}^{commit}" >/dev/null && git merge-base "$base" "$head" >/dev/null 2>&1; then
+  range=("${base}...${head}")
+elif git rev-parse --verify --quiet "${base}^{tree}" >/dev/null; then
+  range=("$base" "$head")
+else
   echo "::error::base ref '${base}' not found (fetch it, or check out with fetch-depth: 0)" >&2
   exit 2
 fi
@@ -32,7 +36,7 @@ lang_of() {
   esac
 }
 
-git -c core.quotepath=off diff --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=AMR "${base}...${head}" | awk '
+git -c core.quotepath=off diff --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=AMR "${range[@]}" | awk '
   /^diff --git / { inhunk = 0; hdr = 0; next }
   /^--- / && !inhunk { hdr = 1; next }
   /^\+\+\+ / && !inhunk && hdr { hdr = 0; f = substr($0, 7); sub(/\t.*$/, "", f); next }
