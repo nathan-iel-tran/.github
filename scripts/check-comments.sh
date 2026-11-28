@@ -32,9 +32,11 @@ lang_of() {
   esac
 }
 
-git -c core.quotepath=off diff --unified=0 --no-color --diff-filter=AMR "${base}...${head}" | awk '
-  /^\+\+\+ / { f = substr($0, 7); sub(/\t.*$/, "", f); next }
+git -c core.quotepath=off diff --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=AMR "${base}...${head}" | awk '
+  /^diff --git / { inhunk = 0; next }
+  /^\+\+\+ / && !inhunk { f = substr($0, 7); sub(/\t.*$/, "", f); next }
   /^@@ / {
+    inhunk = 1
     match($0, /\+[0-9]+(,[0-9]+)?/)
     split(substr($0, RSTART + 1, RLENGTH - 1), a, ",")
     start = a[1] + 0

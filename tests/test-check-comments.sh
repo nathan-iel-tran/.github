@@ -232,6 +232,21 @@ we need both of these
 run()
 X
 
+pass "triple-quoted argument on its own line passes (py)" app/a.py <<'X'
+cur.execute(
+    """
+    SELECT 1
+    """
+)
+X
+
+pass "added line starting with plus signs does not desync (sh)" scripts/a.sh <<'X'
+#!/bin/bash
+echo hi
+++ foo
+echo done
+X
+
 pass "docstring passes (py)" app/a.py <<'X'
 """Utilities for totals."""
 

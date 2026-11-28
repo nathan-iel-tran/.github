@@ -129,7 +129,7 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
       if (c == "\"" || c == "'") {
         tri = c c c
         if (substr(line, i, 3) == tri) {
-          standalone = (code == 0)
+          standalone = (code == 0) && !(seen_code && prev_code ~ /[(\[{,=\\][ \t]*$/)
           rest = substr(line, i + 3)
           p = index(rest, tri)
           if (p > 0) {
