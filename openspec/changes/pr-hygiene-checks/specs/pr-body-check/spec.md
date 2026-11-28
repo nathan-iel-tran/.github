@@ -24,26 +24,34 @@ When the `PR_TITLE` environment variable is set, the script SHALL require the ti
 - **THEN** no title error is reported
 
 ### Requirement: No attribution or emoji in the body
-After HTML comments are stripped, the script SHALL fail a body whose text outside fenced code blocks contains, case-insensitively, `Generated with` followed later on the line by `Claude Code`, or `Co-Authored-By:` followed later on the line by `Claude`, or an emoji in U+1F000-1FAFF or U+2600-27BF. The glyphs U+2610-2612 and U+2713-2718 SHALL NOT count as emoji.
+After HTML comments and fenced code blocks are removed, the script SHALL fail a body that has a line starting (after whitespace, `>` and non-alphanumeric characters such as an emoji) with `Generated with` followed later on the line by `Claude Code`, or a line starting with `Co-Authored-By:` followed later on the line by `Claude`, case-insensitively, or an emoji. A mention of these phrases mid-line or in inline code SHALL NOT fail. Emoji are U+1F000-1FAFF, U+2600-26FF except the ballot boxes U+2610-2612, and the dingbat emoji (for example U+2705, U+2728, U+274C, U+2764). Terminal glyphs such as U+2713-2718, U+276F and U+279C SHALL NOT count. A fence closes only on a line of the same character and at least the opening length; an unclosed fence SHALL NOT hide the lines after it. CRLF bodies SHALL behave as LF. When `PR_TITLE` is set the emoji rule applies to it too.
 
 #### Scenario: Claude footer
-- **WHEN** the body ends with `Generated with [Claude Code](https://claude.com/claude-code)`
+- **WHEN** a line of the body is `Generated with [Claude Code](https://claude.com/claude-code)`, anywhere in the body
 - **THEN** the script reports the attribution and exits 1
 
 #### Scenario: Claude co-author line
-- **WHEN** the body contains `Co-Authored-By: Claude <noreply@anthropic.com>`
+- **WHEN** the body contains a line `Co-Authored-By: Claude <noreply@anthropic.com>`
 - **THEN** the script reports the attribution and exits 1
 
-#### Scenario: Emoji in prose
-- **WHEN** the What section contains a rocket emoji
-- **THEN** the script reports the emoji and exits 1
-
-#### Scenario: Check mark in test output
-- **WHEN** the Proof section holds a line `✓ 87 passed` outside a code fence, or an emoji inside a fenced block
+#### Scenario: Mention in prose
+- **WHEN** the What section says the check rejects a `Generated with ... Claude Code` footer in inline code
 - **THEN** the attribution check passes
 
+#### Scenario: Emoji in prose or title
+- **WHEN** the What section or the title contains a rocket emoji
+- **THEN** the script reports the emoji and exits 1
+
+#### Scenario: Terminal glyphs
+- **WHEN** the Proof section holds `❯ 87 passed` or `✓ 87 passed` outside a code fence, or an emoji inside a fenced block
+- **THEN** the attribution check passes
+
+#### Scenario: Unclosed fence
+- **WHEN** a stray ``` opens a fence that never closes and a footer follows it
+- **THEN** the script reports the footer and exits 1
+
 ### Requirement: Why starts with an ID
-The first content line of `## Why` SHALL start with an ID, optionally preceded by `[`, a backtick, `*` or `(`: a ticket (`[A-Za-z][A-Za-z0-9]*-[0-9]+`), `NO-TICKET`, or an OpenSpec change id (lowercase kebab-case with at least one hyphen). The ID SHALL end at a character other than a letter, digit, underscore or hyphen, or at the end of the line. An empty or missing Why is reported by the section checks only.
+The first content line of `## Why` SHALL start with an ID, optionally preceded by whitespace, list markers or `>`, then `[`, a backtick, `*` or `(` (so `[ABC-1](url)` passes): a ticket (`[A-Za-z][A-Za-z0-9]*-[0-9]+`), `NO-TICKET`, or an OpenSpec change id (lowercase kebab-case with at least one hyphen). The ID SHALL end at a character other than a letter, digit, underscore or hyphen, or at the end of the line. An empty or missing Why is reported by the section checks only.
 
 #### Scenario: Ticket ID
 - **WHEN** the Why section starts `[ABC-1] users cannot sign in.`

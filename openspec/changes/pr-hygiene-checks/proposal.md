@@ -6,7 +6,7 @@ NO-TICKET. About 25 fleet PRs landed in November with malformed squash subjects 
 
 - `scripts/check-pr-body.sh` gains four checks, all reported through the existing `::error::` and failure-count flow:
   - Title: when the `PR_TITLE` environment variable is set, it must match `^\[(<ticket>|NO-TICKET)\] <type>(<scope>)?!?: <description>`, where `<ticket>` is `[A-Za-z][A-Za-z0-9]*-[0-9]+` and `<type>` is `[a-z]+`.
-  - Attribution: the body (HTML comments and fenced code stripped) must not contain `Generated with ... Claude Code`, `Co-Authored-By: ... Claude`, or an emoji (U+1F000-1FAFF, U+2600-27BF, minus the check-mark and ballot-box glyphs U+2610-2612 and U+2713-2718 that test runners print).
+  - Attribution: the body (HTML comments and fenced code stripped) must not have a line starting `Generated with ... Claude Code` or `Co-Authored-By: ... Claude`, or contain an emoji (U+1F000-1FAFF, U+2600-26FF and the dingbat emoji; terminal glyphs such as check marks, ❯ and ➜ are allowed). The title gets the emoji check too.
   - Why ID: the first content line of `## Why` must start with an ID: a ticket, `NO-TICKET` or an OpenSpec change id (kebab-case), optionally wrapped in `[]`, backticks or bold.
   - Proof: a `## Proof` whose every content line is only a "tested locally"-style claim fails.
 - `pr-template-check.yml` passes the PR title in through `env: PR_TITLE` (never interpolated into `run:`).

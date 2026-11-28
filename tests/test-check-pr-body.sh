@@ -177,6 +177,42 @@ expect "Proof claim plus result passes" 0 "$(with_proof 'Tested locally: 87 ok, 
 expect "Proof claim plus second line passes" 0 "$(with_proof 'Tested locally.
 87 ok, 0 FAIL')"
 
+expect "inline-code mention of the footer passes" 0 "$(with_what 'Fails a `Generated with [Claude Code](x)` footer and a "Co-Authored-By: Claude" line')"
+expect "prose mention mid-line passes" 0 "$(with_what 'The check rejects Co-Authored-By: Claude lines')"
+expect "footer not on the last line fails" 1 "$(printf '%s\n\n%s\n\n## Extra\nmore text' "$FILLED" "$CLAUDE_FOOTER")"
+expect "indented footer fails" 1 "$(printf '%s\n\n  %s' "$FILLED" "$CLAUDE_FOOTER")"
+expect "blockquoted co-author fails" 1 "$(printf '%s\n\n> Co-Authored-By: Claude <noreply@anthropic.com>' "$FILLED")"
+expect "prompt glyph in prose passes" 0 "$(with_what '❯ 87 passed')"
+expect "arrow glyph in prose passes" 0 "$(with_what '➜ repo git:(main) → ✕ ✖ ✗')"
+expect "warning emoji fails" 1 "$(with_what 'Careful ⚠️')"
+expect "sparkles emoji fails" 1 "$(with_what 'New ✨')"
+expect "cross mark emoji fails" 1 "$(with_what 'Nope ❌')"
+expect "unclosed fence does not hide a footer" 1 "$(printf '%s\n\n```\n%s' "$FILLED" "$CLAUDE_FOOTER")"
+expect "unclosed fence does not hide emoji" 1 "$(with_what '```
+Ship it 🚀')"
+expect "shorter inner fence does not close" 0 "$(with_proof '87 ok, 0 FAIL
+
+````
+```
+🚀 run
+```
+````')"
+expect "tilde fence is not closed by backticks" 0 "$(with_proof '87 ok, 0 FAIL
+
+~~~
+```
+🚀 run
+~~~')"
+expect "Why with list marker passes" 0 "$(with_why '- ABC-1: users cannot sign in.')"
+expect "Why with blockquote passes" 0 "$(with_why '> NO-TICKET. users cannot sign in.')"
+expect "Why with markdown link passes" 0 "$(with_why '[ABC-1](https://example.com/ABC-1) users cannot sign in.')"
+expect "Why with indented bullet passes" 0 "$(with_why '  * pr-hygiene-checks: users cannot sign in.')"
+expect "CRLF Why without ID fails" 1 "$(with_why 'Users cannot sign in.' | crlf)"
+expect "CRLF Why with ID passes" 0 "$(with_why 'ABC-1' | crlf)"
+expect "CRLF tested-locally Proof fails" 1 "$(with_proof 'Tested locally.' | crlf)"
+expect "CRLF footer fails" 1 "$(printf '%s\n\n%s' "$FILLED" "$CLAUDE_FOOTER" | crlf)"
+expect_title "title: emoji fails" 1 "[NO-TICKET] feat: add title check 🚀"
+
 expect_grep() {
   local name="$1" file="$2" pattern="$3"
   if grep -Eq "$pattern" "$file"; then

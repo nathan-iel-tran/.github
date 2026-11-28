@@ -29,7 +29,7 @@ Then make `pr-template / check` a required status check if the repo uses branch 
 
 - Template: `What`, `Why`, `Proof` and `Risk + rollback` present and non-empty (skeleton lines and HTML comments don't count).
 - Title (from the `PR_TITLE` env, skipped when unset): `[TICKET-123] type(scope)?: description` or `[NO-TICKET] type: description`. The title becomes the squash subject.
-- Body: no Claude "Generated with" footer, no Claude co-author line, no emoji (fenced code and the check-mark glyphs are ignored).
+- Body: no Claude "Generated with" footer, no Claude co-author line, no emoji, also none in the title (footer lines only match at line start; fenced code and terminal glyphs like check marks, ❯ and ➜ are ignored).
 - `## Why` opens with an ID: ticket, `NO-TICKET` or an OpenSpec change id.
 - `## Proof` is more than "tested locally".
 

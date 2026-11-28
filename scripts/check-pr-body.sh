@@ -64,33 +64,67 @@ fail() {
 
 TITLE_RE='^\[([A-Za-z][A-Za-z0-9]*-[0-9]+|NO-TICKET)\] [a-z]+(\([^)]+\))?!?: .+'
 check_title() {
+  if [ "$(has_emoji "$PR_TITLE")" -gt 0 ]; then
+    fail "PR title contains emoji; it becomes the squash commit subject"
+  fi
   [[ "$PR_TITLE" =~ $TITLE_RE ]] && return 0
   fail "PR title '${PR_TITLE}' must look like '[TICKET-123] type: description' (or '[NO-TICKET] type: description'); it becomes the squash commit subject"
 }
 
-EMOJI_RE=$(printf '\360\237[\200-\253][\200-\277]|\342[\230-\236][\200-\277]')
-NOT_EMOJI_RE=$(printf '\342\230[\220-\222]|\342\234[\223-\230]')
+EMOJI_RE=$(printf '\360\237[\200-\253][\200-\277]|\342[\230-\233][\200-\277]|\342\234[\202\205\210-\215\217\222\250\263\264]|\342\235[\204\207\214\216\223-\225\227\243\244]|\342\236[\225-\227\241\260\277]')
+NOT_EMOJI_RE=$(printf '\342\230[\220-\222]')
+
+strip_fenced_code() {
+  awk '
+    function fence_of(l,   m) {
+      if (match(l, /^[[:space:]]*(```+|~~~+)/)) {
+        m = substr(l, RSTART, RLENGTH)
+        gsub(/[[:space:]]/, "", m)
+        return m
+      }
+      return ""
+    }
+    {
+      if (!fenced) {
+        f = fence_of($0)
+        if (f == "") { print; next }
+        fenced = 1; ch = substr(f, 1, 1); len = length(f); nbuf = 0
+        next
+      }
+      f = fence_of($0)
+      t = $0
+      gsub(/[[:space:]]/, "", t)
+      if (f != "" && t == f && substr(f, 1, 1) == ch && length(f) >= len) { fenced = 0; next }
+      buf[++nbuf] = $0
+    }
+    END { if (fenced) for (i = 1; i <= nbuf; i++) print buf[i] }'
+}
+
+has_emoji() {
+  printf '%s\n' "$1" | LC_ALL=C sed -E "s/${NOT_EMOJI_RE}//g" | LC_ALL=C grep -Ec "$EMOJI_RE" || true
+}
+
 check_attribution() {
   local prose bad
-  prose=$(printf '%s\n' "$stripped" | awk '/^[[:space:]]*(```|~~~)/ { fenced = !fenced; next } !fenced')
-  if printf '%s\n' "$prose" | grep -Eiq 'Generated with.*Claude Code'; then
+  prose=$(printf '%s\n' "$stripped" | tr -d '\r' | strip_fenced_code)
+  if printf '%s\n' "$prose" | grep -Eiq '^[[:space:]>]*[^[:alnum:]]*Generated with .*Claude Code'; then
     fail "PR body has a 'Generated with ... Claude Code' footer; remove it"
   fi
-  if printf '%s\n' "$prose" | grep -Eiq 'Co-Authored-By:.*Claude'; then
+  if printf '%s\n' "$prose" | grep -Eiq '^[[:space:]>]*Co-Authored-By:.*Claude'; then
     fail "PR body has a Claude 'Co-Authored-By' line; remove it"
   fi
-  bad=$(printf '%s\n' "$prose" | LC_ALL=C sed -E "s/${NOT_EMOJI_RE}//g" | LC_ALL=C grep -Ec "$EMOJI_RE" || true)
+  bad=$(has_emoji "$prose")
   if [ "$bad" -gt 0 ]; then
     fail "PR body contains emoji on ${bad} line(s); remove them"
   fi
 }
 
-WHY_ID_RE='^[[`*(\[]*([A-Za-z][A-Za-z0-9]*-[0-9]+|NO-TICKET|[a-z][a-z0-9]*(-[a-z0-9]+)+)($|[^A-Za-z0-9_-])'
+WHY_ID_RE='^[-+*>[:space:]]*[[`*(\[]*([A-Za-z][A-Za-z0-9]*-[0-9]+|NO-TICKET|[a-z][a-z0-9]*(-[a-z0-9]+)+)($|[^A-Za-z0-9_-])'
 check_why_id() {
   local first
   first=$(printf '%s\n' "$1" | head -n 1)
   [[ "$first" =~ $WHY_ID_RE ]] && return 0
-  fail "'## Why' must start with an ID: a ticket (ABC-123), NO-TICKET or an OpenSpec change id"
+  fail "'## Why' must start with an ID: a ticket (ABC-123), NO-TICKET or a kebab-case OpenSpec change id"
 }
 
 CLAIM_RE='^[[:punct:][:space:]]*(tested|verified|checked|works|worked)([[:space:]]+(it|this|them))?[[:space:]]+(locally|manually|on[[:space:]]+my[[:space:]]+(machine|laptop))[[:punct:][:space:]]*$'
