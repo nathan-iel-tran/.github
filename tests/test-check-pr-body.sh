@@ -111,4 +111,84 @@ expect "new-shape template filled passes" 0 "$(cat PULL_REQUEST_TEMPLATE.md | se
   -e 's|^<!-- Required\. One line.*-->|87 ok, 0 FAIL|' \
   -e 's|^\*\*Risk:\*\*.*|**Risk:** low.|')"
 
+expect_title() {
+  local name="$1" want="$2" title="$3"
+  local got=0
+  printf '%s' "$FILLED" | PR_TITLE="$title" bash "$CHECK" >/dev/null 2>&1 || got=$?
+  [ "$got" -ne 0 ] && got=1
+  if [ "$got" -eq "$want" ]; then
+    echo "ok   - $name"
+  else
+    echo "FAIL - $name (want exit $want, got $got)"
+    failures=$((failures + 1))
+  fi
+}
+expect_title "title: NO-TICKET passes" 0 "[NO-TICKET] feat: add title check"
+expect_title "title: ticket with scope and bang passes" 0 "[ABC-12] fix(api)!: reject empty ids"
+expect_title "title: alphanumeric ticket passes" 0 "[K9-3] chore: bump deps"
+expect_title "title: bracketed type fails (ka-chink #216)" 1 "[refactor]: table-drive mockup.copy"
+expect_title "title: ticket without number fails (spending #253)" 1 "[SPEND] fix: net worth graph not rendering"
+expect_title "title: SEC without number fails (ori-bot #287)" 1 "[SEC] fix: tighten headers"
+expect_title "title: no ticket fails" 1 "feat: add title check"
+expect_title "title: uppercase type fails" 1 "[NO-TICKET] Feat: add title check"
+expect_title "title: missing description fails" 1 "[NO-TICKET] feat:"
+expect_title "title: empty fails" 1 ""
+unset PR_TITLE
+expect "title unset skips the check" 0 "$FILLED"
+
+CLAUDE_FOOTER='Generated with [Claude Code](https://claude.com/claude-code)'
+with_what() { printf '%s\n' "$FILLED" | R="$1" awk '/^Add login page\./ { print ENVIRON["R"]; next } { print }'; }
+with_why() { printf '%s\n' "$FILLED" | R="$1" awk '/^\[ABC-1\]/ { print ENVIRON["R"]; next } { print }'; }
+expect "Claude footer fails" 1 "$(printf '%s\n\n%s' "$FILLED" "$CLAUDE_FOOTER")"
+expect "Claude footer with robot emoji prefix fails" 1 "$(printf '%s\n\n🤖 %s' "$FILLED" "$CLAUDE_FOOTER")"
+expect "Claude co-author fails" 1 "$(printf '%s\n\nCo-Authored-By: Claude <noreply@anthropic.com>' "$FILLED")"
+expect "co-author lowercase fails" 1 "$(printf '%s\n\nco-authored-by: Claude Opus <noreply@anthropic.com>' "$FILLED")"
+expect "human co-author passes" 0 "$(printf '%s\n\nCo-Authored-By: Sam <sam@example.com>' "$FILLED")"
+expect "Claude footer in a comment passes" 0 "$(printf '%s\n\n<!-- %s -->' "$FILLED" "$CLAUDE_FOOTER")"
+expect "rocket emoji fails" 1 "$(with_what 'Ship it 🚀')"
+expect "dingbat emoji fails" 1 "$(with_what 'Done ✅')"
+expect "check mark in prose passes" 0 "$(with_what '✓ login page added')"
+expect "emoji in code fence passes" 0 "$(with_proof '87 ok, 0 FAIL
+
+```
+🚀 run
+```')"
+expect "accented text passes" 0 "$(with_what 'Add café login page — fast')"
+
+expect "Why with NO-TICKET passes" 0 "$(with_why 'NO-TICKET. Users cannot sign in.')"
+expect "Why with bare ticket passes" 0 "$(with_why 'ABC-1: users cannot sign in.')"
+expect "Why with bolded ticket passes" 0 "$(with_why '**ABC-1** users cannot sign in.')"
+expect "Why with OpenSpec change id passes" 0 "$(with_why 'pr-hygiene-checks: PR hygiene is not enforced.')"
+expect "Why with prose first fails" 1 "$(with_why 'Users cannot sign in.')"
+expect "Why with ticket mid-line fails" 1 "$(with_why 'Users cannot sign in, see ABC-1.')"
+expect "Why with ticket glued to a word fails" 1 "$(with_why 'ABC-1x users cannot sign in.')"
+expect "Why ID checked on first content line only" 1 "$(printf '%s\n' "$FILLED" | sed 's|^\[ABC-1\] users cannot sign in\.|Users cannot sign in.\n- ABC-1|')"
+
+expect "Proof Tested locally fails" 1 "$(with_proof 'Tested locally.')"
+expect "Proof tested locally lowercase fails" 1 "$(with_proof 'tested locally')"
+expect "Proof works on my machine fails" 1 "$(with_proof 'Works on my machine')"
+expect "Proof claim inside skeleton fails" 1 "$(with_proof 'Tested locally
+<details>
+<summary>Full output</summary>
+```
+```
+</details>')"
+expect "Proof claim plus result passes" 0 "$(with_proof 'Tested locally: 87 ok, 0 FAIL')"
+expect "Proof claim plus second line passes" 0 "$(with_proof 'Tested locally.
+87 ok, 0 FAIL')"
+
+expect_grep() {
+  local name="$1" file="$2" pattern="$3"
+  if grep -Eq "$pattern" "$file"; then
+    echo "ok   - $name"
+  else
+    echo "FAIL - $name ($file lacks $pattern)"
+    failures=$((failures + 1))
+  fi
+}
+expect_grep "workflow passes title through env" .github/workflows/pr-template-check.yml 'PR_TITLE: \$\{\{ github\.event\.pull_request\.title \}\}'
+expect_grep "workflow never interpolates the title in run" .github/workflows/pr-template-check.yml 'run: printf .%s. "\$\{PR_BODY\}"'
+expect_grep "repo CI re-runs the check on edited" .github/workflows/ci.yml 'types: \[opened, edited, reopened, synchronize\]'
+expect_grep "workflow documents the edited trigger" .github/workflows/pr-template-check.yml 'types: \[opened, edited, reopened, synchronize\]'
+
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }

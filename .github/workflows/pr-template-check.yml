@@ -1,5 +1,6 @@
 # Reusable workflow: fail a PR whose body skips the fleet PR template
-# (What / Why / Proof / Risk + rollback, each non-empty).
+# (What / Why / Proof / Risk + rollback, each non-empty), and check the PR title,
+# attribution/emoji, the Why ID and the Proof content.
 #
 # Caller (each repo, .github/workflows/pr-template.yml):
 #
@@ -48,4 +49,5 @@ jobs:
       - name: Check PR body against template
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s' "${PR_BODY}" | bash .pr-template-check/scripts/check-pr-body.sh

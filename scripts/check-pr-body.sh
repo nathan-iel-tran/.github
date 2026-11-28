@@ -56,17 +56,74 @@ section_content() {
 }
 
 errors=0
+
+fail() {
+  echo "::error::$1"
+  errors=$((errors + 1))
+}
+
+TITLE_RE='^\[([A-Za-z][A-Za-z0-9]*-[0-9]+|NO-TICKET)\] [a-z]+(\([^)]+\))?!?: .+'
+check_title() {
+  [[ "$PR_TITLE" =~ $TITLE_RE ]] && return 0
+  fail "PR title '${PR_TITLE}' must look like '[TICKET-123] type: description' (or '[NO-TICKET] type: description'); it becomes the squash commit subject"
+}
+
+EMOJI_RE=$(printf '\360\237[\200-\253][\200-\277]|\342[\230-\236][\200-\277]')
+NOT_EMOJI_RE=$(printf '\342\230[\220-\222]|\342\234[\223-\230]')
+check_attribution() {
+  local prose bad
+  prose=$(printf '%s\n' "$stripped" | awk '/^[[:space:]]*(```|~~~)/ { fenced = !fenced; next } !fenced')
+  if printf '%s\n' "$prose" | grep -Eiq 'Generated with.*Claude Code'; then
+    fail "PR body has a 'Generated with ... Claude Code' footer; remove it"
+  fi
+  if printf '%s\n' "$prose" | grep -Eiq 'Co-Authored-By:.*Claude'; then
+    fail "PR body has a Claude 'Co-Authored-By' line; remove it"
+  fi
+  bad=$(printf '%s\n' "$prose" | LC_ALL=C sed -E "s/${NOT_EMOJI_RE}//g" | LC_ALL=C grep -Ec "$EMOJI_RE" || true)
+  if [ "$bad" -gt 0 ]; then
+    fail "PR body contains emoji on ${bad} line(s); remove them"
+  fi
+}
+
+WHY_ID_RE='^[[`*(\[]*([A-Za-z][A-Za-z0-9]*-[0-9]+|NO-TICKET|[a-z][a-z0-9]*(-[a-z0-9]+)+)($|[^A-Za-z0-9_-])'
+check_why_id() {
+  local first
+  first=$(printf '%s\n' "$1" | head -n 1)
+  [[ "$first" =~ $WHY_ID_RE ]] && return 0
+  fail "'## Why' must start with an ID: a ticket (ABC-123), NO-TICKET or an OpenSpec change id"
+}
+
+CLAIM_RE='^[[:punct:][:space:]]*(tested|verified|checked|works|worked)([[:space:]]+(it|this|them))?[[:space:]]+(locally|manually|on[[:space:]]+my[[:space:]]+(machine|laptop))[[:punct:][:space:]]*$'
+check_proof_claim() {
+  local line
+  while IFS= read -r line; do
+    line=$(printf '%s' "$line" | tr '[:upper:]' '[:lower:]')
+    [[ "$line" =~ $CLAIM_RE ]] || return 0
+  done <<< "$1"
+  fail "'## Proof' only claims the work was tested; paste what ran and the result"
+}
+
 for heading in "${REQUIRED[@]}"; do
   status=0
   content=$(section_content "$heading") || status=$?
   if [ "$status" -eq 2 ]; then
-    echo "::error::PR body is missing the '## ${heading}' section"
-    errors=$((errors + 1))
-  elif [ -z "$content" ]; then
-    echo "::error::'## ${heading}' is empty"
-    errors=$((errors + 1))
+    fail "PR body is missing the '## ${heading}' section"
+    continue
   fi
+  if [ -z "$content" ]; then
+    fail "'## ${heading}' is empty"
+    continue
+  fi
+  case "$heading" in
+    Why) check_why_id "$content" ;;
+    Proof) check_proof_claim "$content" ;;
+  esac
 done
+
+check_attribution
+if [ -n "${PR_TITLE+x}" ]; then
+  check_title
+fi
 
 if [ "$errors" -gt 0 ]; then
   echo "PR body fails the template check (${errors} problem(s)). Template: https://github.com/nathanielgtran/.github/blob/main/PULL_REQUEST_TEMPLATE.md"
