@@ -5,6 +5,8 @@ Default community health files for every `nathanielgtran` repo that doesn't defi
 - `PULL_REQUEST_TEMPLATE.md`: fleet PR template (What / Why / Proof / Risk + rollback / Checklist). GitHub pre-fills it on new PRs.
 - `.github/workflows/pr-template-check.yml`: reusable workflow that fails a PR whose body is missing a section or leaves one empty. Bot PRs are skipped.
 - `scripts/check-pr-body.sh`: the checker. Tests: `bash tests/test-check-pr-body.sh`.
+- `.github/workflows/comment-check.yml`: reusable workflow that fails a PR adding comments outside the allowlist. Dependabot and Renovate PRs and PRs labelled `comments-ok` are skipped; other bots and agent Apps are checked.
+- `scripts/check-comments.sh`, `scripts/comment-scan.awk`: the checker. Tests: `bash tests/test-check-comments.sh`.
 - `openspec/`: behaviour specs for the template, the checker and the workflow. Changes go in `openspec/changes/<id>/`; see `CLAUDE.md`.
 
 ## Enforce in a repo
@@ -24,3 +26,39 @@ jobs:
 ```
 
 Then make `pr-template / check` a required status check if the repo uses branch protection.
+
+## comment-check
+
+Policy: no comments by default. The check diffs `<base>...HEAD`, inspects only added lines, and fails each comment that is not allowed.
+
+Allowed: shebangs; license and generated-file headers; public API doc comments (JSDoc, Rust `///` and `//!`, Python docstrings, Go comments directly above an exported declaration or field); a comment carrying an `http(s)` link (constraint forced by a vendor, platform or protocol); `TODO`/`FIXME` with a ticket id (`ABC-123` or `#123`); lint suppressions that give a reason (`eslint-disable ... -- why`, `@ts-expect-error why`, `# noqa: X why`, `//nolint:x // why`, `# shellcheck disable=SCxxxx why`); tool directives (`//go:build`, sqlc and goose markers, `yaml-language-server`); a version tag after a pinned `uses:`.
+
+Not allowed: narration, banners, commented-out code, prose explaining our own code, TODO without a ticket, suppressions without a reason.
+
+Languages: ts/tsx/js/jsx/mjs/cjs/mts/cts, py, go, sh/bash, css, sql, rs, and yml/yaml under `.github/workflows/`. Generated or vendored paths are skipped.
+
+Enforce in a repo, add `.github/workflows/comment-check.yml` (not rolled out to the fleet yet; that is a per-repo sweep after the pin is chosen):
+
+```yaml
+name: Comment check
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+jobs:
+  comment-check:
+    uses: nathanielgtran/.github/.github/workflows/comment-check.yml@<sha>
+    with:
+      ref: <same sha>
+```
+
+Override: a human adds the `comments-ok` PR label; the job is skipped. The check never applies the label, and agents must never add `comments-ok` themselves. Callers must list `labeled` and `unlabeled` in the trigger types or the label has no effect. Run locally with `bash scripts/check-comments.sh origin/main`.
+
+Known limits (heuristics, tuned to avoid false positives over misses):
+
+- Line-based scanning, not a parser. Regex literals containing `//` or `/*`, JSX text containing `//` not preceded by `:`, and shell strings the scanner mis-tracks can be misread.
+- Shell heredoc bodies, multi-line shell strings, YAML block scalars (`run: |`), Go raw strings and JS template literals are skipped, so a comment inside them is not seen.
+- Doc comments are accepted by position only (above a declaration-looking line); wording is not checked. A link or a doc position lets a poor comment through.
+- Only the line with a link, and its run when the run is 3 lines or fewer, gets the link pass.
+- Python bare triple-quoted strings count as comments unless first in a module, directly after a `def`/`class` line, or after an assignment.
+- Trailing comments on an exported Go struct field line are accepted as field docs.
+- Only workflow yaml is scanned; other yaml and Markdown are ignored.

@@ -10,6 +10,9 @@ context: |
     - PULL_REQUEST_TEMPLATE.md: What / Why / Proof / Risk + rollback / Checklist
     - scripts/check-pr-body.sh: the checker (bash + awk, reads body from file arg or stdin)
     - tests/test-check-pr-body.sh: plain-bash tests for the checker
+    - scripts/check-comments.sh + scripts/comment-scan.awk: the comment-check (added lines only)
+    - tests/test-check-comments.sh: fixture tests for comment-check
+    - .github/workflows/comment-check.yml: reusable workflow for comment-check
     - .github/workflows/pr-template-check.yml: reusable workflow (workflow_call)
     - .github/workflows/ci.yml: runs the tests, and dogfoods the check on this repo's own PRs
 
@@ -23,6 +26,7 @@ context: |
 
   Test commands:
     - bash tests/test-check-pr-body.sh
+    - bash tests/test-check-comments.sh
 
   Lint: none configured.
 
