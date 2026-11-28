@@ -18,8 +18,8 @@ trap 'rm -rf "$work"' EXIT
 
 lang_of() {
   case "$1" in
-    node_modules/*|*/node_modules/*|vendor/*|*/vendor/*|dist/*|*/dist/*|testdata/*|*/testdata/*|__generated__/*|*/__generated__/*) return 1 ;;
-    *.min.js|*.min.css|*.pb.go|*_gen.go|*.generated.*) return 1 ;;
+    node_modules/*|*/node_modules/*|vendor/*|*/vendor/*|dist/*|*/dist/*|build/*|*/build/*|.next/*|*/.next/*|coverage/*|*/coverage/*|testdata/*|*/testdata/*|__generated__/*|*/__generated__/*) return 1 ;;
+    *.min.js|*.min.css|*.pb.go|*_gen.go|*.generated.*|*.gen.*|*.d.ts|*.lock|package-lock.json) return 1 ;;
     .github/workflows/*.yml|.github/workflows/*.yaml) echo yml ;;
     *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.mts|*.cts) echo ts ;;
     *.py) echo py ;;
@@ -33,8 +33,9 @@ lang_of() {
 }
 
 git -c core.quotepath=off diff --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=AMR "${base}...${head}" | awk '
-  /^diff --git / { inhunk = 0; next }
-  /^\+\+\+ / && !inhunk { f = substr($0, 7); sub(/\t.*$/, "", f); next }
+  /^diff --git / { inhunk = 0; hdr = 0; next }
+  /^--- / && !inhunk { hdr = 1; next }
+  /^\+\+\+ / && !inhunk && hdr { hdr = 0; f = substr($0, 7); sub(/\t.*$/, "", f); next }
   /^@@ / {
     inhunk = 1
     match($0, /\+[0-9]+(,[0-9]+)?/)
@@ -49,6 +50,7 @@ while IFS= read -r path; do
   lang=$(lang_of "$path") || continue
   awk -F'\t' -v f="$path" '$1 == f { print $2 }' "$work/added.tsv" >"$work/lines.txt"
   git show "${head}:${path}" >"$work/content.txt"
+  if head -n 5 "$work/content.txt" | grep -qE 'Code generated|DO NOT EDIT|@generated|[Aa]uto-?generated'; then continue; fi
   awk -v lang="$lang" -v file="$path" -f "$scanner" "$work/lines.txt" "$work/content.txt" >>"$work/out.txt"
 done < <(cut -f1 "$work/added.tsv" | uniq)
 

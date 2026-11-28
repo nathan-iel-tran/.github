@@ -7,6 +7,8 @@ BEGIN {
   mlq = ""
   yb = -1
   seen_code = 0
+  pydepth = 0
+  gob = 0
   prev_code = ""
   nmax = 0
 }
@@ -42,6 +44,28 @@ function blocktext(s) {
   return s
 }
 
+function regex_ok(line, i,    b, pc, w) {
+  b = substr(line, 1, i - 1)
+  sub(/[ \t]+$/, "", b)
+  if (b == "") return 1
+  pc = substr(b, length(b), 1)
+  if (index("(,=:[!&|?{};", pc) > 0) return 1
+  return b ~ /(^|[^A-Za-z0-9_$.])return$/
+}
+
+function regex_end(line, i,    j, len, c, cls) {
+  len = length(line)
+  cls = 0
+  for (j = i + 1; j <= len; j++) {
+    c = substr(line, j, 1)
+    if (c == "\\") { j++; continue }
+    if (cls) { if (c == "]") cls = 0; continue }
+    if (c == "[") { cls = 1; continue }
+    if (c == "/") return j
+  }
+  return 0
+}
+
 function pydoc_ok() {
   if (!seen_code) return 1
   if (prev_code ~ /:[ \t]*$/) return 1
@@ -51,6 +75,11 @@ function pydoc_ok() {
 }
 
 function note_code(n, s) {
+  if (lang == "go") {
+    if (gob && s ~ /^[)}]/) gob = 0
+    else if (!gob && s ~ /^(type|const|var)[ \t].*(\(|\{)[ \t]*$/) { goblk[n] = 0; gob = 1 }
+    if (!(n in goblk)) goblk[n] = gob
+  }
   seen_code = 1
   prev_code = s
   if (lang == "yml" && s ~ /(^|[ \t:-])[|>][-+0-9]*[ \t]*$/) {
@@ -59,7 +88,7 @@ function note_code(n, s) {
   }
 }
 
-function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcmt, isd, tri, after, standalone, j, w, dash, prevc, ok, pre) {
+function scan(line, n,    jj, i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcmt, isd, tri, after, standalone, j, w, dash, prevc, ok, pre) {
   sub(/\r$/, "", line)
   rawl[n] = line
   if (n > nmax) nmax = n
@@ -88,6 +117,11 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
     p = index(line, in_tq)
     if (p == 0) { setk(n, tq_kind, line, tq_doc); return }
     in_tq = ""
+    if (tq_kind == "F" && !blank(substr(line, p + 3))) {
+      for (j = tq_start; j <= n; j++) setk(j, "C", "", 0)
+      prev_code = line
+      return
+    }
     setk(n, tq_kind, substr(line, 1, p - 1), tq_doc)
     return
   }
@@ -129,7 +163,7 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
       if (c == "\"" || c == "'") {
         tri = c c c
         if (substr(line, i, 3) == tri) {
-          standalone = (code == 0) && !(seen_code && prev_code ~ /[(\[{,=\\][ \t]*$/)
+          standalone = (code == 0) && pydepth == 0 && !(seen_code && prev_code ~ /[(\[{,=\\][ \t]*$/)
           rest = substr(line, i + 3)
           p = index(rest, tri)
           if (p > 0) {
@@ -146,6 +180,7 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
             continue
           }
           in_tq = tri
+          tq_start = n
           if (standalone) {
             tq_kind = "F"
             tq_doc = pydoc_ok()
@@ -165,6 +200,8 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
         i++
         continue
       }
+      if (c == "(" || c == "[" || c == "{") pydepth++
+      if ((c == ")" || c == "]" || c == "}") && pydepth > 0) pydepth--
     } else if (lang == "sh" || lang == "yml") {
       if (c == "#" && (i == 1 || prevc == " " || prevc == "\t" || (lang == "sh" && (prevc == ";" || prevc == "(" || prevc == "|" || prevc == "&")))) { cs = i; mk = 1; break }
       if (lang == "sh" && c == "\\") { i += 2; code = 1; continue }
@@ -174,7 +211,7 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
         i++
         continue
       }
-      if (lang == "sh" && c2 == "<<" && substr(line, i + 2, 1) != "<" && prevc != "<") {
+      if (lang == "sh" && c2 == "<<" && substr(line, i + 2, 1) != "<" && prevc != "<" && !(index(substr(line, 1, i - 1), "((") > 0 && index(substr(line, i), "))") > 0)) {
         j = i + 2
         dash = 0
         if (substr(line, j, 1) == "-") { dash = 1; j++ }
@@ -219,6 +256,10 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
         setk(n, "T", w, 0)
         note_code(n, substr(line, 1, i - 1))
         return
+      }
+      if (c == "/" && lang == "ts" && regex_ok(line, i)) {
+        p = regex_end(line, i)
+        if (p > 0) { code = 1; i = p + 1; continue }
       }
       if (c == "\\") { i += 2; code = 1; continue }
       if (c == "`" && (lang == "ts" || lang == "go")) {
@@ -272,7 +313,7 @@ function scan(line, n,    i, len, c, c2, c3, q, code, cs, mk, p, rest, hasc, tcm
 }
 
 function has_license(t) {
-  return t ~ /[Cc]opyright|[Ll]icen[sc]e|SPDX-License|\(c\)|@preserve/
+  return t ~ /Copyright|SPDX-License-Identifier|Licensed under/
 }
 
 function has_generated(t) {
@@ -283,12 +324,20 @@ function has_url(t) {
   return t ~ /https?:\/\//
 }
 
-function has_ticket(t) {
-  return t ~ /[A-Z][A-Z0-9]+-[0-9]+|#[0-9]+/
+function has_ticket(t,    u, k) {
+  u = t
+  while (match(u, /(^|[^A-Za-z0-9])[A-Z][A-Z0-9]+-[0-9]+([^A-Za-z0-9]|$)/)) {
+    k = substr(u, RSTART, RLENGTH)
+    sub(/^[^A-Z]*/, "", k)
+    sub(/-.*/, "", k)
+    if (k !~ /^(UTF|SHA|ISO|RFC|MD|AES|RSA|TLS|SSL|HTTP|HS|RS|ES|EC|PEM|UUID|CVE|X)$/) return 1
+    u = substr(u, RSTART + RLENGTH - 1)
+  }
+  return t ~ /(^|[^A-Za-z0-9&])#[0-9]+([^A-Za-z0-9]|$)/
 }
 
 function has_todo(t) {
-  return t ~ /(TODO|FIXME|XXX|HACK)/
+  return t ~ /(^|[^A-Za-z0-9_])(TODO|FIXME|XXX|HACK)([^A-Za-z0-9_]|$)/
 }
 
 function reason_after(t, re,    u) {
@@ -299,24 +348,24 @@ function reason_after(t, re,    u) {
 }
 
 function supp(t) {
-  if (t ~ /eslint-disable|stylelint-disable/) return (t ~ /(^|[ \t])--[ \t]+[^ \t-]/) ? 1 : 2
-  if (t ~ /eslint-enable|eslint-env|stylelint-enable/) return 1
-  if (t ~ /@ts-(expect-error|ignore|nocheck)/) return reason_after(t, "@ts-(expect-error|ignore|nocheck)") ? 1 : 2
-  if (t ~ /noqa/) return reason_after(t, "noqa(:[ \t]*[A-Za-z]+[0-9]+([, \t]+[A-Z]+[0-9]+)*)?") ? 1 : 2
-  if (t ~ /type:[ \t]*ignore/) return reason_after(t, "type:[ \t]*ignore(\\[[^]]*\\])?") ? 1 : 2
-  if (t ~ /pyright:[ \t]*ignore/) return reason_after(t, "pyright:[ \t]*ignore(\\[[^]]*\\])?") ? 1 : 2
-  if (t ~ /pylint:[ \t]*disable/) return reason_after(t, "pylint:[ \t]*disable=[A-Za-z0-9,_-]+") ? 1 : 2
-  if (t ~ /nolint/) return reason_after(t, "nolint(:[A-Za-z0-9,_-]+)?") ? 1 : 2
-  if (t ~ /nosec/) return reason_after(t, "nosec([ \t]+G[0-9]+)?") ? 1 : 2
-  if (t ~ /shellcheck[ \t]+disable=/) return reason_after(t, "shellcheck[ \t]+disable=SC[0-9]+(,SC[0-9]+)*") ? 1 : 2
-  if (t ~ /biome-ignore/) return (t ~ /biome-ignore[^:]*:[ \t]*[^ \t]/) ? 1 : 2
+  if (t ~ /^[ \t]*(eslint-disable|stylelint-disable)/) return (t ~ /(^|[ \t])--[ \t]+[^ \t-]/) ? 1 : 2
+  if (t ~ /^[ \t]*(eslint-enable|eslint-env|stylelint-enable)/) return 1
+  if (t ~ /^[ \t]*@ts-(expect-error|ignore|nocheck)/) return reason_after(t, "@ts-(expect-error|ignore|nocheck)") ? 1 : 2
+  if (t ~ /^[ \t]*(ruff: )?noqa/) return reason_after(t, "noqa(:[ \t]*[A-Za-z]+[0-9]+([, \t]+[A-Z]+[0-9]+)*)?") ? 1 : 2
+  if (t ~ /^[ \t]*type:[ \t]*ignore/) return reason_after(t, "type:[ \t]*ignore(\\[[^]]*\\])?") ? 1 : 2
+  if (t ~ /^[ \t]*pyright:[ \t]*ignore/) return reason_after(t, "pyright:[ \t]*ignore(\\[[^]]*\\])?") ? 1 : 2
+  if (t ~ /^[ \t]*pylint:[ \t]*disable/) return reason_after(t, "pylint:[ \t]*disable=[A-Za-z0-9,_-]+") ? 1 : 2
+  if (t ~ /^[ \t]*nolint/) return reason_after(t, "nolint(:[A-Za-z0-9,_-]+)?") ? 1 : 2
+  if (t ~ /^[ \t]*#?nosec/) return reason_after(t, "nosec([ \t]+G[0-9]+)?") ? 1 : 2
+  if (t ~ /^[ \t]*shellcheck[ \t]+disable=/) return reason_after(t, "shellcheck[ \t]+disable=SC[0-9]+(,SC[0-9]+)*") ? 1 : 2
+  if (t ~ /^[ \t]*biome-ignore/) return (t ~ /biome-ignore[^:]*:[ \t]*[^ \t]/) ? 1 : 2
   return 0
 }
 
 function directive(t) {
   if (t ~ /^[ \t]*(go:|\+build|line )/) return 1
-  if (t ~ /shellcheck[ \t]+(source|shell|enable|external-sources)/) return 1
-  if (t ~ /(istanbul|c8|v8)[ \t]+ignore|prettier-ignore|@vitest-environment|@jest-environment|@license|sourceMappingURL=|yaml-language-server|yamllint|-\*- coding|lint:ignore|fmt:[ \t]*(off|on|skip)|isort:|nosemgrep|NOLINT/) return 1
+  if (t ~ /^[ \t]*shellcheck[ \t]+(source|shell|enable|external-sources)/) return 1
+  if (t ~ /^[ \t]*((istanbul|c8|v8)[ \t]+ignore|prettier-ignore|@vitest-environment|@jest-environment|@license|sourceMappingURL=|yaml-language-server|yamllint|-\*- coding|lint:ignore|fmt:[ \t]*(off|on|skip)|isort:|nosemgrep|NOLINT)/) return 1
   if (t ~ /^[ \t]*\/[ \t]*<reference/) return 1
   if (t ~ /^[ \t]*(\+goose|\+migrate|migrate:(up|down)|name:[ \t]+[A-Za-z0-9_]+[ \t]+:[a-z]+)/) return 1
   return 0
@@ -335,16 +384,22 @@ function run_text(s, e,    m, r) {
   return r
 }
 
-function next_line_ok(e) {
-  return (e + 1 <= nmax) && kind[e + 1] != "B" && kind[e + 1] != "F"
-}
-
 function go_doc_ok(e,    nl) {
   if (lang != "go" || e + 1 > nmax || kind[e + 1] != "C") return 0
   nl = rawl[e + 1]
   if (nl ~ /^(func|type|var|const)[ \t]+(\([^)]*\)[ \t]*)?[A-Z]/) return 1
-  if (nl ~ /^[ \t]+[A-Z][A-Za-z0-9_]*([ \t]+[A-Za-z*\[(]|[ \t]*=|[ \t]*,|[ \t]*$|\()/) return 1
+  if (goblk[e + 1] && nl ~ /^[ \t]+[A-Z][A-Za-z0-9_]*([ \t]+[A-Za-z*\[(]|[ \t]*=|[ \t]*,|[ \t]*$|\()/) return 1
   return nl ~ /^package[ \t]/
+}
+
+function decl_ok(e,    nl) {
+  if (e + 1 > nmax || kind[e + 1] != "C") return 0
+  nl = rawl[e + 1]
+  if (lang == "rs") return nl ~ /^[ \t]*(pub|fn|struct|enum|trait|impl|mod|const|static|type|use|macro_rules|async|unsafe|extern|#\[)/ || nl ~ /^[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[:,]/ || nl ~ /^[ \t]+[A-Z][A-Za-z0-9_]*[ \t]*[({,]/
+  if (nl ~ /^[ \t]*(export|declare|abstract|async|function|class|interface|type|enum|const|let|var|public|private|protected|static|readonly|get|set|constructor|namespace|module|@)([^A-Za-z0-9_$]|$)/) return 1
+  if (nl ~ /^[ \t]*[A-Za-z_$][A-Za-z0-9_$]*\??[ \t]*:/) return 1
+  if (nl ~ /^[ \t]*[A-Za-z_$][A-Za-z0-9_$]*[ \t]*(<[^>]*>)?\(/ && (nl !~ /;[ \t]*$/ || nl ~ /\)[ \t]*:/)) return 1
+  return 0
 }
 
 function judge_run(n,    s, e, rt, t) {
@@ -355,16 +410,17 @@ function judge_run(n,    s, e, rt, t) {
   if (n == 1 && (lang == "sh" || lang == "py") && rawl[1] ~ /^#!/) return ""
   if (isdoc[n]) {
     if (lang == "rs" && rawl[n] ~ /\/\/!/) return ""
-    if (lang == "py" || next_line_ok(e)) return ""
+    if (lang == "py" || decl_ok(e)) return ""
     return "doc comment is not attached to a declaration"
   }
   if (has_generated(rt)) return ""
   if (has_license(rt) && s <= 40) return ""
   if (has_todo(t)) {
-    if (has_ticket(t) || has_url(rt)) return ""
+    if (has_ticket(t) || has_url(t)) return ""
     return classify(t)
   }
-  if (has_url(rt)) return ""
+  if (has_url(t)) return ""
+  if (e - s < 3 && has_url(rt)) return ""
   if (go_doc_ok(e)) return ""
   return classify(t)
 }
@@ -374,7 +430,7 @@ function judge_trailing(n,    t) {
   if (has_todo(t)) return (has_ticket(t) || has_url(t)) ? "" : classify(t)
   if (has_url(t)) return ""
   if (lang == "yml" && t ~ /^[ \t]*(tag=)?v?[0-9][0-9A-Za-z.+-]*[ \t]*$/) return ""
-  if (lang == "go" && rawl[n] ~ /^[ \t]+[A-Z][A-Za-z0-9_]*[ \t]+[A-Za-z*\[]/) return ""
+  if (lang == "go" && goblk[n] && rawl[n] ~ /^[ \t]+[A-Z][A-Za-z0-9_]*[ \t]+[A-Za-z*\[]/) return ""
   return classify(t)
 }
 

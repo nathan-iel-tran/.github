@@ -20,7 +20,8 @@ permissions:
 jobs:
   check:
     if: >-
-      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'renovate[bot]' &&
       !contains(github.event.pull_request.labels.*.name, 'comments-ok')
     runs-on: ${{ fromJSON(inputs.runs_on) }}
     timeout-minutes: 5
