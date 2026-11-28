@@ -3,7 +3,7 @@
 Default community health files for every `nathanielgtran` repo that doesn't define its own.
 
 - `PULL_REQUEST_TEMPLATE.md`: fleet PR template (What / Why / Proof / Risk + rollback / Checklist). GitHub pre-fills it on new PRs.
-- `.github/workflows/pr-template-check.yml`: reusable workflow that fails a PR whose body is missing a section or leaves one empty. Bot PRs are skipped.
+- `.github/workflows/pr-template-check.yml`: reusable workflow that fails a PR whose body is missing a section, leaves one empty, or breaks the hygiene rules below. Bot PRs are skipped.
 - `scripts/check-pr-body.sh`: the checker. Tests: `bash tests/test-check-pr-body.sh`.
 - `.github/workflows/comment-check.yml`: reusable workflow that fails a PR adding comments outside the allowlist. Dependabot and Renovate PRs and PRs labelled `comments-ok` are skipped; other bots and agent Apps are checked.
 - `scripts/check-comments.sh`, `scripts/comment-scan.awk`: the checker. Tests: `bash tests/test-check-comments.sh`.
@@ -62,3 +62,17 @@ Known limits (heuristics, tuned to avoid false positives over misses):
 - Python bare triple-quoted strings count as comments unless first in a module, directly after a `def`/`class` line, or after an assignment.
 - Trailing comments on an exported Go struct field line are accepted as field docs.
 - Only workflow yaml is scanned; other yaml and Markdown are ignored.
+
+## What the check enforces
+
+- Template: `What`, `Why`, `Proof` and `Risk + rollback` present and non-empty (skeleton lines and HTML comments don't count).
+- Title (from the `PR_TITLE` env, skipped when unset): `[TICKET-123] type(scope)?: description` or `[NO-TICKET] type: description`. The title becomes the squash subject.
+- Body: no Claude "Generated with" footer, no Claude co-author line, no emoji, also none in the title (footer lines only match at line start; fenced code and terminal glyphs like check marks, ❯ and ➜ are ignored).
+- `## Why` opens with an ID: ticket, `NO-TICKET` or an OpenSpec change id.
+- `## Proof` is more than "tested locally".
+
+Editing the title or body re-runs the check because callers trigger on `edited`.
+
+## Rollout
+
+Callers pin the workflow and checker by SHA, so a merge here changes nothing until each fleet repo bumps its `uses:` and `with: ref:` pins to the new commit. Expect red checks on open PRs whose title or body breaks the rules above; fix the PR text, not the check.
