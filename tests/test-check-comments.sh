@@ -561,6 +561,62 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 X
 
+pass "pinned action name and sha label passes (workflow yml)" .github/workflows/a.yml <<'Y'
+name: ci
+on: push
+jobs:
+  test:
+    uses: nathanielgtran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work 11bd719
+Y
+
+pass "pinned action name and version label passes (workflow yml)" .github/workflows/a.yml <<'Y'
+name: ci
+on: push
+jobs:
+  test:
+    uses: nathanielgtran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work v1.2.3
+Y
+
+fail_at "prose after a pinned action fails (workflow yml)" 6 .github/workflows/a.yml <<'Y'
+name: ci
+on: push
+jobs:
+  test:
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # pinned so builds stay reproducible
+Y
+
+fail_at "label on an unpinned action fails (workflow yml)" 6 .github/workflows/a.yml <<'Y'
+name: ci
+on: push
+jobs:
+  test:
+    steps:
+      - uses: actions/checkout@v4 # do-no-work v1.2.3
+Y
+
+pass "public-safety marker passes (sh)" scripts/a.sh <<'Y'
+#!/bin/bash
+# public-safety: allow
+echo hi
+Y
+
+fail_at "public-safety named in prose fails (sh)" 3 scripts/a.sh <<'Y'
+#!/bin/bash
+echo hi
+# we skip this for public-safety reasons
+Y
+
+pass "regex after arrow containing a block opener (ts)" src/a.ts <<'Y'
+const hosts = patterns.map(p => /^\*:\/\/\*\.([^/*]+)\/\*$/.exec(p));
+const next = 1;
+Y
+
+fail_at "narration after a regex after arrow fails (ts)" 2 src/a.ts <<'Y'
+const hosts = patterns.map(p => /^\*:\/\/\*\.([^/*]+)\/\*$/.exec(p));
+// this is fine because patterns are validated upstream
+Y
+
 pass "yml outside workflows ignored" config/a.yml <<'X'
 # anything goes
 a: 1
