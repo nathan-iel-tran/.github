@@ -50,6 +50,7 @@ function regex_ok(line, i,    b, pc, w) {
   if (b == "") return 1
   pc = substr(b, length(b), 1)
   if (index("(,=:[!&|?{};", pc) > 0) return 1
+  if (b ~ /=>$/) return 1
   return b ~ /(^|[^A-Za-z0-9_$.])return$/
 }
 
@@ -363,6 +364,7 @@ function supp(t) {
 }
 
 function directive(t) {
+  if (t ~ /^[ \t]*public-safety:/) return 1
   if (t ~ /^[ \t]*(go:|\+build|line )/) return 1
   if (t ~ /^[ \t]*shellcheck[ \t]+(source|shell|enable|external-sources)/) return 1
   if (t ~ /^[ \t]*((istanbul|c8|v8)[ \t]+ignore|prettier-ignore|@vitest-environment|@jest-environment|@license|sourceMappingURL=|yaml-language-server|yamllint|-\*- coding|lint:ignore|fmt:[ \t]*(off|on|skip)|isort:|nosemgrep|NOLINT)/) return 1
@@ -425,10 +427,19 @@ function judge_run(n,    s, e, rt, t) {
   return classify(t)
 }
 
+function pinned_label(n, t) {
+  if (rawl[n] !~ /(^|[ \t-])uses:[ \t]*[^ \t#]+@[0-9a-f]{40}[ \t]+#/) return 0
+  t = trim(t)
+  if (length(t) > 40) return 0
+  if (t ~ /^[A-Za-z0-9._\/+-]+$/) return 1
+  return t ~ /^[A-Za-z0-9._\/+-]+[ \t]+(v?[0-9][A-Za-z0-9.+-]*|[0-9a-f]{7,40})$/
+}
+
 function judge_trailing(n,    t) {
   t = txt[n]
   if (has_todo(t)) return (has_ticket(t) || has_url(t)) ? "" : classify(t)
   if (has_url(t)) return ""
+  if (lang == "yml" && pinned_label(n, t)) return ""
   if (lang == "yml" && t ~ /^[ \t]*(tag=)?v?[0-9][0-9A-Za-z.+-]*[ \t]*$/) return ""
   if (lang == "go" && goblk[n] && rawl[n] ~ /^[ \t]+[A-Z][A-Za-z0-9_]*[ \t]+[A-Za-z*\[]/) return ""
   return classify(t)

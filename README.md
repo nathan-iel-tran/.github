@@ -31,7 +31,7 @@ Then make `pr-template / check` a required status check if the repo uses branch 
 
 Policy: no comments by default. The check diffs `<base>...HEAD`, inspects only added lines, and fails each comment that is not allowed.
 
-Allowed: shebangs; license and generated-file headers; public API doc comments (JSDoc, Rust `///` and `//!`, Python docstrings, Go comments directly above an exported declaration or field); a comment carrying an `http(s)` link (constraint forced by a vendor, platform or protocol); `TODO`/`FIXME` with a ticket id (`ABC-123` or `#123`); lint suppressions that give a reason (`eslint-disable ... -- why`, `@ts-expect-error why`, `# noqa: X why`, `//nolint:x // why`, `# shellcheck disable=SCxxxx why`); tool directives (`//go:build`, sqlc and goose markers, `yaml-language-server`); a version tag after a pinned `uses:`.
+Allowed: shebangs; license and generated-file headers; public API doc comments (JSDoc, Rust `///` and `//!`, Python docstrings, Go comments directly above an exported declaration or field); a comment carrying an `http(s)` link (constraint forced by a vendor, platform or protocol); `TODO`/`FIXME` with a ticket id (`ABC-123` or `#123`); lint suppressions that give a reason (`eslint-disable ... -- why`, `@ts-expect-error why`, `# noqa: X why`, `//nolint:x // why`, `# shellcheck disable=SCxxxx why`); tool directives (`//go:build`, sqlc and goose markers, `yaml-language-server`, `public-safety:` markers); a trailing version or ref label (`v4.2.2`, `do-no-work v1.2.3`, a short SHA) after a `uses:` pinned to a 40-hex SHA.
 
 Not allowed: narration, banners, commented-out code, prose explaining our own code, TODO without a ticket, suppressions without a reason.
 
