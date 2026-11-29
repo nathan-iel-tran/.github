@@ -51,7 +51,7 @@ jobs:
       ref: <same sha>
 ```
 
-Override: a human adds the `comments-ok` PR label; the job is skipped. The check never applies the label, and agents must never add `comments-ok` themselves. Callers must list `labeled` and `unlabeled` in the trigger types or the label has no effect. Run locally with `bash scripts/check-comments.sh origin/main`.
+Override: a human adds the `comments-ok` PR label; the job is skipped. The check never applies the label, and agents must never add `comments-ok` themselves. Callers must list `labeled` and `unlabeled` in the trigger types or the label has no effect. Run locally with `bash scripts/check-comments.sh origin/main`; scan a whole repo with `bash scripts/check-comments.sh 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD` (the empty tree).
 
 Known limits (heuristics, tuned to avoid false positives over misses):
 

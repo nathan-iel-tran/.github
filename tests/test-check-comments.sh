@@ -748,4 +748,33 @@ fail "noqa in prose fails (py)" app/a.py <<'X'
 import os  # keep this, noqa: F401
 X
 
+
+full_scan_case() {
+  local name="$1" want="$2" body="$3" out got=0
+  rm -rf "$work/repo"; mkdir -p "$work/repo/src"
+  git_in init -q -b main
+  printf '%s\n' "$body" >"$work/repo/src/a.ts"
+  git_in add -A; git_in commit -q -m only
+  out=$(cd "$work/repo" && bash "$CHECK" 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD 2>&1) || got=$?
+  if [ "$got" -eq "$want" ]; then echo "ok   - $name"; else echo "FAIL - $name (want exit $want, got $got)"; printf '%s\n' "$out" | sed 's/^/       /'; failures=$((failures + 1)); fi
+}
+full_scan_case "empty-tree base scans every line and fails on narration" 1 $'// loop over the items\nconst a = 1;'
+full_scan_case "empty-tree base passes a clean file" 0 'const a = 1;'
+
+
+ref_case() {
+  local name="$1" want="$2" msg="$3" out got=0
+  shift 3
+  out=$(cd "$work/repo" && bash "$CHECK" "$@" 2>&1) || got=$?
+  if [ "$got" -eq "$want" ] && printf '%s' "$out" | grep -q -- "$msg"; then echo "ok   - $name"; else echo "FAIL - $name (want exit $want with '$msg', got $got)"; printf '%s\n' "$out" | sed 's/^/       /'; failures=$((failures + 1)); fi
+}
+rm -rf "$work/repo"; mkdir -p "$work/repo/src"
+git_in init -q -b main
+printf 'const a = 1;\n' >"$work/repo/src/a.ts"; git_in add -A; git_in commit -q -m base
+git_in checkout -q --orphan unrelated
+printf '// narration\nconst b = 2;\n' >"$work/repo/src/a.ts"; git_in add -A; git_in commit -q -m other
+ref_case "commit base with no merge base exits 2" 2 "no merge base" main HEAD
+ref_case "missing base ref exits 2" 2 "base ref 'nope' not found" nope HEAD
+ref_case "missing head ref exits 2" 2 "head ref 'nope' not found" main nope
+
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }
