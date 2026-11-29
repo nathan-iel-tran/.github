@@ -8,7 +8,7 @@
 #       types: [opened, edited, reopened, synchronize]
 #   jobs:
 #     pr-template:
-#       uses: nathanielgtran/.github/.github/workflows/pr-template-check.yml@<sha>
+#       uses: nathan-iel-tran/.github/.github/workflows/pr-template-check.yml@<sha>
 #       with:
 #         ref: <same sha>
 #
@@ -20,7 +20,7 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: "nathanielgtran/.github ref to load the checker from; pin the same SHA as the uses: line."
+        description: "nathan-iel-tran/.github ref to load the checker from; pin the same SHA as the uses: line."
         required: false
         type: string
         default: main
@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: nathanielgtran/.github
+          repository: nathan-iel-tran/.github
           ref: ${{ inputs.ref }}
           path: .pr-template-check
           persist-credentials: false

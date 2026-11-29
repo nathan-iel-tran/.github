@@ -1,9 +1,9 @@
 schema: spec-driven
 
 context: |
-  Repo: nathanielgtran/.github (local checkout: dotgithub). PUBLIC.
+  Repo: nathan-iel-tran/.github (local checkout: dotgithub). PUBLIC.
   Purpose: fleet-wide pull request template and the `pr-template` check. GitHub uses this
-  repo's PULL_REQUEST_TEMPLATE.md as the default for every nathanielgtran repo without its own,
+  repo's PULL_REQUEST_TEMPLATE.md as the default for every nathan-iel-tran repo without its own,
   and ~23 fleet repos call the reusable workflow to fail PRs whose body skips the template.
 
   Files:

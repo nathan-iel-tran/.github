@@ -1,6 +1,6 @@
 # .github
 
-Default community health files for every `nathanielgtran` repo that doesn't define its own.
+Default community health files for every `nathan-iel-tran` repo that doesn't define its own.
 
 - `PULL_REQUEST_TEMPLATE.md`: fleet PR template (What / Why / Proof / Risk + rollback / Checklist). GitHub pre-fills it on new PRs.
 - `.github/workflows/pr-template-check.yml`: reusable workflow that fails a PR whose body is missing a section, leaves one empty, or breaks the hygiene rules below. Bot PRs are skipped.
@@ -20,7 +20,7 @@ on:
     types: [opened, edited, reopened, synchronize]
 jobs:
   pr-template:
-    uses: nathanielgtran/.github/.github/workflows/pr-template-check.yml@<sha>
+    uses: nathan-iel-tran/.github/.github/workflows/pr-template-check.yml@<sha>
     with:
       ref: <same sha>
 ```
@@ -46,7 +46,7 @@ on:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
 jobs:
   comment-check:
-    uses: nathanielgtran/.github/.github/workflows/comment-check.yml@<sha>
+    uses: nathan-iel-tran/.github/.github/workflows/comment-check.yml@<sha>
     with:
       ref: <same sha>
 ```
