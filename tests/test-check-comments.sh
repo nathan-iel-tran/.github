@@ -566,7 +566,7 @@ name: ci
 on: push
 jobs:
   test:
-    uses: nathanielgtran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work 11bd719
+    uses: nathan-iel-tran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work 11bd719
 Y
 
 pass "pinned action name and version label passes (workflow yml)" .github/workflows/a.yml <<'Y'
@@ -574,7 +574,7 @@ name: ci
 on: push
 jobs:
   test:
-    uses: nathanielgtran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work v1.2.3
+    uses: nathan-iel-tran/do-no-work/.github/workflows/x.yml@11bd71901bbe5b1630ceea73d27597364c9af683 # do-no-work v1.2.3
 Y
 
 fail_at "prose after a pinned action fails (workflow yml)" 6 .github/workflows/a.yml <<'Y'

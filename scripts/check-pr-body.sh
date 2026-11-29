@@ -160,7 +160,7 @@ if [ -n "${PR_TITLE+x}" ]; then
 fi
 
 if [ "$errors" -gt 0 ]; then
-  echo "PR body fails the template check (${errors} problem(s)). Template: https://github.com/nathanielgtran/.github/blob/main/PULL_REQUEST_TEMPLATE.md"
+  echo "PR body fails the template check (${errors} problem(s)). Template: https://github.com/nathan-iel-tran/.github/blob/main/PULL_REQUEST_TEMPLATE.md"
   exit 1
 fi
 echo "PR body passes the template check"

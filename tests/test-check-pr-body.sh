@@ -225,6 +225,6 @@ expect_grep() {
 expect_grep "workflow passes title through env" .github/workflows/pr-template-check.yml 'PR_TITLE: \$\{\{ github\.event\.pull_request\.title \}\}'
 expect_grep "workflow never interpolates the title in run" .github/workflows/pr-template-check.yml 'run: printf .%s. "\$\{PR_BODY\}"'
 expect_grep "repo CI re-runs the check on edited" .github/workflows/ci.yml 'types: \[[^]]*edited[^]]*\]'
-expect_grep "workflow documents the edited trigger" .github/workflows/pr-template-check.yml 'types: \[opened, edited, reopened, synchronize\]'
+expect_grep "README caller documents the edited trigger" README.md 'types: \[opened, edited, reopened, synchronize\]'
 
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }

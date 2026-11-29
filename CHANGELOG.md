@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- chore-2: Reusable workflows, README, checker message and fixtures point at the `nathan-iel-tran` org (OpenSpec org-refs-gh). Merge after the repo transfer; callers update their `uses:` pins separately. The caller example comment at the top of `pr-template-check.yml` is gone; the README already documents the caller.
 
 - feat-1: fleet PR template, reusable `pr-template-check.yml` workflow, and `check-pr-body.sh` with tests.
 - feat-2: PR template polish: folded `<details>` Proof, `**Risk:**`/`**Rollback:**` labels, one-line hints; checker ignores skeleton-only lines (empty details/summary tags, bare code fences, bare bold labels) so an unfilled skeleton still fails.
