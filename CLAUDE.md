@@ -1,15 +1,36 @@
 # .github (dotgithub)
 
-Fleet PR template (`PULL_REQUEST_TEMPLATE.md`) and the reusable `pr-template` check (`scripts/check-pr-body.sh`, `.github/workflows/pr-template-check.yml`). Public repo; ~23 fleet repos pin the workflow by SHA.
+Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and their bash/awk checkers. Public repo; ~23 fleet repos pin the workflows by SHA. Diagrams: [docs/diagrams.md](docs/diagrams.md).
 
-- Tests: `bash tests/test-check-pr-body.sh` (must print `all passed`).
-- Template headings and the checker's pass/fail semantics are a fleet-wide contract. Add the failing test case first.
-- Workflow runs on `ubuntu-latest` here because the repo is public; fleet callers default to the NUC.
+## Stack and commands
+
+- bash (`#!/bin/bash`, `set -euo pipefail`) and awk only. GitHub Actions. No lint is configured and no dependencies may be added without asking.
+- Test: `bash tests/test-check-pr-body.sh` and `bash tests/test-check-comments.sh`; each must print `all passed`. CI runs both.
+- Specs: `openspec validate --all --strict`.
+- Template headings and checker pass/fail semantics are a fleet-wide contract. Add the failing test case first.
+- This repo's workflows run on `ubuntu-latest` because it is public; fleet callers default to the self-hosted runner.
+
+## Layout
+
+- `PULL_REQUEST_TEMPLATE.md`: the template.
+- `.github/workflows/`: `pr-template-check.yml` and `comment-check.yml` (both `workflow_call`, inputs `ref`, `runs_on`), `ci.yml` (tests, plus both checks on this repo's own PRs).
+- `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`.
+- `tests/`: one plain-bash test file per checker.
+- `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits).
+- `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `repo-docs`) and `config.yaml`.
+
+## Deploy
+
+There is none. A merge to main changes nothing for a fleet repo until it bumps its `uses:` and `with: ref:` pins to the new SHA. Expect red checks on open PRs whose title or body breaks the rules; fix the PR text, not the check.
 
 ## OpenSpec
 
-- `openspec/specs/<capability>/spec.md` is the source of truth for what the code does today (3 capabilities: `pr-template`, `pr-body-check`, `pr-template-workflow`). Read the relevant spec before changing behaviour; if code and spec disagree, treat it as a bug in one of them and say which.
+- `openspec/specs/<capability>/spec.md` is the source of truth for what the code does today. Read the relevant spec before changing behaviour; if code and spec disagree, treat it as a bug in one of them and say which.
 - Non-trivial changes start as `openspec/changes/<id>/` (proposal.md, delta specs, tasks.md, design.md when warranted) before code. Run `openspec validate <id> --strict` before writing code.
 - Never hand-edit `openspec/specs/` outside a change.
 - Run `openspec validate --all --strict` before opening a PR that touches `openspec/`.
 - Project context and per-artifact rules live in `openspec/config.yaml`.
+
+## Diagrams
+
+Edit `docs/diagrams/<name>.html` and `<name>-dark.html`, export both with the diagram-design skill's `scripts/export_svg.py --system-fonts`, and check the render in light and dark. Profile: `.diagram-design`. Public repo: no private hostnames, addresses or internal repo names in diagrams or docs.

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>check-pr-body.sh: what runs on a PR body</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #1C1B19;
+      --color-ink:     #E8E5E1;
+      --color-muted:   #B3AEA7;
+      --color-accent:  #D06A4C;
+      --font-sans:     'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-serif:    'Instrument Serif', Georgia, serif;
+      --font-mono:     'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · .github</p>
+    <h1>check-pr-body.sh: what runs on a PR body</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 1280 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pr-body-check-dark-title pr-body-check-dark-desc">
+<title id="pr-body-check-dark-title">check-pr-body.sh: what runs on a PR body</title>
+<desc id="pr-body-check-dark-desc">Flowchart of the PR body check. The script reads the body on stdin and the title from PR_TITLE, strips HTML comments, checks the four required sections, then attribution and emoji, then the title if one is set. Every rule runs. Any failure makes it exit 1 with an error line per problem; otherwise it exits 0.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#B3AEA7"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#D06A4C"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6B8B9E"/></marker></defs>
+<rect width="100%" height="100%" fill="#1C1B19"/>
+<line x1="184" y1="138" x2="216" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="360" y1="138" x2="392" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="536" y1="138" x2="568" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="712" y1="138" x2="744" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="888" y1="138" x2="920" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1064" y1="138" x2="1128" y2="138" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="992" y1="188" x2="992" y2="268" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1078" y="120" width="36" height="12" rx="2" fill="#1C1B19"/>
+<text x="1096" y="129" fill="#B3AEA7" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">NONE</text>
+<rect x="998" y="222" width="48" height="12" rx="2" fill="#1C1B19"/>
+<text x="1022" y="231" fill="#B3AEA7" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">ERRORS</text>
+<rect x="40" y="96" width="144" height="84" rx="6" fill="#1C1B19"/>
+<rect x="40" y="96" width="144" height="84" rx="6" fill="rgba(232,229,225,0.03)" stroke="rgba(232,229,225,0.3)" stroke-width="1"/>
+<rect x="48" y="104" width="40" height="12" rx="2" fill="transparent" stroke="rgba(232,229,225,0.22)" stroke-width="0.8"/>
+<text x="68" y="113" fill="#9A9590" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+<text x="112" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">PR body + title</text>
+<text x="112" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">stdin, PR_TITLE env</text>
+<rect x="216" y="96" width="144" height="84" rx="6" fill="#1C1B19"/>
+<rect x="216" y="96" width="144" height="84" rx="6" fill="rgba(232,229,225,0.05)" stroke="#B3AEA7" stroke-width="1"/>
+<rect x="224" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(232,229,225,0.4)" stroke-width="0.8"/>
+<text x="246" y="113" fill="#B3AEA7" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 1</text>
+<text x="288" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Strip comments</text>
+<text x="288" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">HTML comments out</text>
+<rect x="392" y="96" width="144" height="84" rx="6" fill="#1C1B19"/>
+<rect x="392" y="96" width="144" height="84" rx="6" fill="rgba(208,106,76,0.08)" stroke="#D06A4C" stroke-width="1"/>
+<rect x="400" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(208,106,76,0.5)" stroke-width="0.8"/>
+<text x="422" y="113" fill="#D06A4C" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 2</text>
+<text x="464" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Required sections</text>
+<text x="464" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">headings, non-empty</text>
+<rect x="568" y="96" width="144" height="84" rx="6" fill="#1C1B19"/>
+<rect x="568" y="96" width="144" height="84" rx="6" fill="rgba(232,229,225,0.05)" stroke="#B3AEA7" stroke-width="1"/>
+<rect x="576" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(232,229,225,0.4)" stroke-width="0.8"/>
+<text x="598" y="113" fill="#B3AEA7" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 3</text>
+<text x="640" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Attribution</text>
+<text x="640" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">Claude footer, emoji</text>
+<rect x="744" y="96" width="144" height="84" rx="6" fill="#1C1B19"/>
+<rect x="744" y="96" width="144" height="84" rx="6" fill="rgba(232,229,225,0.05)" stroke="#B3AEA7" stroke-width="1"/>
+<rect x="752" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(232,229,225,0.4)" stroke-width="0.8"/>
+<text x="774" y="113" fill="#B3AEA7" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 4</text>
+<text x="816" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Title format</text>
+<text x="816" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">only if PR_TITLE set</text>
+<polygon points="992,88 1064,138 992,188 920,138" fill="#1C1B19"/>
+<polygon points="992,88 1064,138 992,188 920,138" fill="#242320" stroke="#E8E5E1" stroke-width="1"/>
+<text x="992" y="137" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">errors?</text>
+<text x="992" y="151" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">count > 0</text>
+<rect x="1128" y="110" width="112" height="56" rx="20" fill="#1C1B19"/>
+<rect x="1128" y="110" width="112" height="56" rx="20" fill="rgba(232,229,225,0.03)" stroke="rgba(232,229,225,0.3)" stroke-width="1"/>
+<text x="1184" y="137" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Passes</text>
+<text x="1184" y="151" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">exit 0</text>
+<rect x="920" y="268" width="144" height="56" rx="20" fill="#1C1B19"/>
+<rect x="920" y="268" width="144" height="56" rx="20" fill="rgba(208,106,76,0.08)" stroke="#D06A4C" stroke-width="1"/>
+<text x="992" y="295" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Fails</text>
+<text x="992" y="309" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">exit 1, ::error:: lines</text>
+<text x="40" y="288" fill="#E8E5E1" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, serif">Every rule runs; none stops the others, so one pass lists every problem.</text>
+<text x="40" y="312" fill="#E8E5E1" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, serif">Why must open with an ID. Proof must be more than “tested locally”.</text>
+<line x1="40" y1="376" x2="1240" y2="376" stroke="rgba(232,229,225,0.1)" stroke-width="0.8"/>
+<text x="40" y="392" fill="#B3AEA7" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="408" width="14" height="10" rx="2" fill="rgba(208,106,76,0.08)" stroke="#D06A4C" stroke-width="1"/>
+<text x="70" y="417" fill="#B3AEA7" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Core rule</text>
+<rect x="160" y="408" width="14" height="10" rx="2" fill="rgba(232,229,225,0.05)" stroke="#B3AEA7" stroke-width="1"/>
+<text x="190" y="417" fill="#B3AEA7" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Step</text>
+<polygon points="257,407 264,413 257,419 250,413" fill="#242320" stroke="#E8E5E1" stroke-width="1"/>
+<text x="280" y="417" fill="#B3AEA7" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Decision</text>
+<rect x="360" y="408" width="18" height="10" rx="5" fill="rgba(232,229,225,0.03)" stroke="rgba(232,229,225,0.3)" stroke-width="1"/>
+<text x="394" y="417" fill="#B3AEA7" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Outcome</text>
+<line x1="470" y1="413" x2="498" y2="413" stroke="#B3AEA7" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="502" y="417" fill="#B3AEA7" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Flow</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>
