@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- docs-1: diagram-design diagrams (fleet architecture, PR body check, comment check) in `docs/diagrams/`, `docs/diagrams.md`, `docs/checks.md` for the rules moved out of the README, a shorter README, refreshed CLAUDE.md and `openspec/config.yaml`. OpenSpec: the five finished changes are archived (adds `comment-check` and `comment-check-workflow` specs), stale spec text fixed, `repo-docs` spec added.
 - chore-2: Reusable workflows, README, checker message and fixtures point at the `nathan-iel-tran` org (OpenSpec org-refs-gh). Merge after the repo transfer; callers update their `uses:` pins separately. The caller example comment at the top of `pr-template-check.yml` is gone; the README already documents the caller.
 
 - feat-1: fleet PR template, reusable `pr-template-check.yml` workflow, and `check-pr-body.sh` with tests.

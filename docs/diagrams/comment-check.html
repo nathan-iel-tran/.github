@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>check-comments.sh: what runs on a PR diff</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #F7F5F2;
+      --color-ink:     #2C2C2A;
+      --color-muted:   #5C5650;
+      --color-accent:  #A8482D;
+      --font-sans:     'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-serif:    'Instrument Serif', Georgia, serif;
+      --font-mono:     'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1160px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1160px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · .github</p>
+    <h1>check-comments.sh: what runs on a PR diff</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 1160 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="comment-check-title comment-check-desc">
+<title id="comment-check-title">check-comments.sh: what runs on a PR diff</title>
+<desc id="comment-check-desc">Flowchart of the comment check. It diffs the base against head and keeps only added lines, drops unsupported and generated files, runs comment-scan.awk to classify each added comment, and asks whether each is allowed. Any disallowed comment gets an error annotation and exit 1; otherwise it exits 0.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5C5650"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#A8482D"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3B4F5E"/></marker></defs>
+<rect width="100%" height="100%" fill="#F7F5F2"/>
+<line x1="240" y1="138" x2="288" y2="138" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="488" y1="138" x2="536" y2="138" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="736" y1="138" x2="784" y2="138" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="944" y1="138" x2="1008" y2="138" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="864" y1="188" x2="864" y2="268" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="962" y="120" width="28" height="12" rx="2" fill="#F7F5F2"/>
+<text x="976" y="129" fill="#5C5650" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">YES</text>
+<rect x="870" y="222" width="28" height="12" rx="2" fill="#F7F5F2"/>
+<text x="884" y="231" fill="#5C5650" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">NO</text>
+<rect x="40" y="96" width="200" height="84" rx="6" fill="#F7F5F2"/>
+<rect x="40" y="96" width="200" height="84" rx="6" fill="rgba(44,44,42,0.03)" stroke="rgba(44,44,42,0.3)" stroke-width="1"/>
+<rect x="48" y="104" width="40" height="12" rx="2" fill="transparent" stroke="rgba(44,44,42,0.22)" stroke-width="0.8"/>
+<text x="68" y="113" fill="#6E6963" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+<text x="140" y="142" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">PR diff</text>
+<text x="140" y="158" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">base...head, added lines</text>
+<rect x="288" y="96" width="200" height="84" rx="6" fill="#F7F5F2"/>
+<rect x="288" y="96" width="200" height="84" rx="6" fill="rgba(44,44,42,0.05)" stroke="#5C5650" stroke-width="1"/>
+<rect x="296" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(44,44,42,0.4)" stroke-width="0.8"/>
+<text x="318" y="113" fill="#5C5650" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 1</text>
+<text x="388" y="142" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Language filter</text>
+<text x="388" y="158" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">skips generated, vendored</text>
+<rect x="536" y="96" width="200" height="84" rx="6" fill="#F7F5F2"/>
+<rect x="536" y="96" width="200" height="84" rx="6" fill="rgba(168,72,45,0.08)" stroke="#A8482D" stroke-width="1"/>
+<rect x="544" y="104" width="44" height="12" rx="2" fill="transparent" stroke="rgba(168,72,45,0.5)" stroke-width="0.8"/>
+<text x="566" y="113" fill="#A8482D" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STEP 2</text>
+<text x="636" y="142" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">comment-scan.awk</text>
+<text x="636" y="158" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">classifies added comments</text>
+<polygon points="864,88 944,138 864,188 784,138" fill="#F7F5F2"/>
+<polygon points="864,88 944,138 864,188 784,138" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1"/>
+<text x="864" y="137" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">allowed?</text>
+<text x="864" y="151" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">each comment</text>
+<rect x="1008" y="110" width="112" height="56" rx="20" fill="#F7F5F2"/>
+<rect x="1008" y="110" width="112" height="56" rx="20" fill="rgba(44,44,42,0.03)" stroke="rgba(44,44,42,0.3)" stroke-width="1"/>
+<text x="1064" y="137" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Passes</text>
+<text x="1064" y="151" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">exit 0</text>
+<rect x="784" y="268" width="160" height="56" rx="20" fill="#F7F5F2"/>
+<rect x="784" y="268" width="160" height="56" rx="20" fill="rgba(168,72,45,0.08)" stroke="#A8482D" stroke-width="1"/>
+<text x="864" y="295" fill="#2C2C2A" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">Fails</text>
+<text x="864" y="309" fill="#6E6963" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">exit 1, ::error::</text>
+<text x="40" y="288" fill="#2C2C2A" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, serif">Allowed: shebang, license header, API doc, link, ticketed TODO,</text>
+<text x="40" y="310" fill="#2C2C2A" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, serif">reasoned suppression, tool directive.</text>
+<line x1="40" y1="376" x2="1120" y2="376" stroke="rgba(44,44,42,0.1)" stroke-width="0.8"/>
+<text x="40" y="392" fill="#5C5650" font-size="8" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="408" width="14" height="10" rx="2" fill="rgba(168,72,45,0.08)" stroke="#A8482D" stroke-width="1"/>
+<text x="70" y="417" fill="#5C5650" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Core step</text>
+<rect x="160" y="408" width="14" height="10" rx="2" fill="rgba(44,44,42,0.05)" stroke="#5C5650" stroke-width="1"/>
+<text x="190" y="417" fill="#5C5650" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Step</text>
+<polygon points="257,407 264,413 257,419 250,413" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1"/>
+<text x="280" y="417" fill="#5C5650" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Decision</text>
+<rect x="360" y="408" width="18" height="10" rx="5" fill="rgba(44,44,42,0.03)" stroke="rgba(44,44,42,0.3)" stroke-width="1"/>
+<text x="394" y="417" fill="#5C5650" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Outcome</text>
+<line x1="470" y1="413" x2="498" y2="413" stroke="#5C5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="502" y="417" fill="#5C5650" font-size="8.5" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Flow</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

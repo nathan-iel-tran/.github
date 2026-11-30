@@ -1,10 +1,8 @@
 # pr-template Specification
 
 ## Purpose
-The fleet pull request template that GitHub pre-fills on new PRs in every nathanielgtran repo without its own template. It fixes the section headings and hint text authors fill in, and is the reference the checker's required sections come from.
-
+The fleet pull request template that GitHub pre-fills on new PRs in every nathan-iel-tran repo without its own template. It fixes the section headings and hint text authors fill in, and is the reference the checker's required sections come from.
 ## Requirements
-
 ### Requirement: Template sections
 The template SHALL contain, in this order, the level-2 headings `## What`, `## Why`, `## Proof`, `## Risk + rollback` and `## Checklist`.
 
@@ -13,11 +11,11 @@ The template SHALL contain, in this order, the level-2 headings `## What`, `## W
 - **THEN** GitHub pre-fills the body with the five headings in the order above
 
 ### Requirement: Hint text is HTML comments
-Each of `What`, `Why`, `Proof` and `Risk + rollback` SHALL carry one hint line wrapped in an HTML comment, so the hint is invisible in rendered Markdown and ignored by the checker. The `Proof` hint SHALL state that proof is required and that "Tested locally" is not proof.
+Each of `What`, `Why`, `Proof` and `Risk + rollback` SHALL carry one short hint line wrapped in an HTML comment, so the hint is invisible in rendered Markdown and ignored by the checker. The `Proof` hint SHALL state that proof is required and that "Tested locally" is not proof.
 
 #### Scenario: Untouched template body
 - **WHEN** a PR body is the template with no edits
-- **THEN** every required section contains only an HTML comment, so the checker reports all four required sections as empty
+- **THEN** every required section contains only comments and skeleton lines, so the checker reports all four required sections as empty
 
 ### Requirement: Checklist items
 The `Checklist` section SHALL contain two unchecked task items: `Tests added or updated` and `CHANGELOG / TODO / PLAN updated`.
@@ -25,3 +23,11 @@ The `Checklist` section SHALL contain two unchecked task items: `Tests added or 
 #### Scenario: Checklist is advisory
 - **WHEN** a PR body has all four required sections filled and its Checklist is missing or has unticked items
 - **THEN** the checker still passes, because `Checklist` is not a required section
+
+### Requirement: Pre-filled skeleton
+Under `Proof` the template SHALL pre-fill a `<details>` block with `<summary>Full output</summary>` and an empty code fence, for the long output. Under `Risk + rollback` it SHALL pre-fill the bold labels `**Risk:**` and `**Rollback:**`, each on its own line. `What` and `Why` SHALL carry only their hint.
+
+#### Scenario: Author opens a PR
+- **WHEN** GitHub pre-fills the body from the template
+- **THEN** Proof offers a folded output block and Risk + rollback offers the two labels, and the checker still fails the untouched body
+

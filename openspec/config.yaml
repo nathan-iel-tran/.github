@@ -14,7 +14,10 @@ context: |
     - tests/test-check-comments.sh: fixture tests for comment-check
     - .github/workflows/comment-check.yml: reusable workflow for comment-check
     - .github/workflows/pr-template-check.yml: reusable workflow (workflow_call)
-    - .github/workflows/ci.yml: runs the tests, and dogfoods the check on this repo's own PRs
+    - .github/workflows/ci.yml: runs both test scripts, and dogfoods both checks on this repo's own PRs
+    - docs/diagrams.md + docs/diagrams/: diagram-design light/dark SVG pairs (profile in .diagram-design)
+    - docs/checks.md: rules, overrides and known limits of the two checks
+    - openspec/specs/: pr-template, pr-body-check, pr-template-workflow, comment-check, comment-check-workflow, repo-docs
 
   Stack (do NOT introduce alternatives without asking):
     Scripts:  bash (`#!/bin/bash`, set -euo pipefail), POSIX/GNU awk, no other dependencies
@@ -29,6 +32,7 @@ context: |
     - bash tests/test-check-comments.sh
 
   Lint: none configured.
+  Specs: openspec validate --all --strict
 
   Conventions:
     - Commits: [NO-TICKET] type: description. Branch + PR always; never push main.
@@ -47,11 +51,11 @@ rules:
     - State which fleet-visible behaviour changes (template headings, which inputs now fail or pass, exit codes, workflow inputs).
     - State how callers pick the change up (pin bump) and whether any existing PR body would newly fail.
   tasks:
-    - Every checker behaviour change gets a case in tests/test-check-pr-body.sh, added before the change.
+    - Every checker behaviour change gets a case in the matching tests/test-check-*.sh, added before the change.
     - Keep each task independently reviewable.
 
 operations:
   apply:
     guidance:
-      - Run bash tests/test-check-pr-body.sh before committing; it must print "all passed".
+      - Run bash tests/test-check-pr-body.sh and bash tests/test-check-comments.sh before committing; each must print "all passed".
       - Check that CHANGELOG.md has an entry for this change before finishing.
