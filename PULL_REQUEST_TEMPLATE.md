@@ -23,4 +23,4 @@
 
 ## Checklist
 - [ ] Tests added or updated
-- [ ] CHANGELOG / TODO / PLAN updated
+- [ ] CHANGELOG entry; PLAN only if phase, next or blocked changed; follow-ups filed, not added to TODO
