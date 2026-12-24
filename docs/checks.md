@@ -9,6 +9,7 @@ Rules, overrides and known limits for the two fleet checks. Behaviour is specifi
 - Body: no Claude "Generated with" footer, no Claude co-author line, no emoji, also none in the title (footer lines only match at line start; fenced code and terminal glyphs like check marks, ❯ and ➜ are ignored).
 - `## Why` opens with an ID: ticket, `NO-TICKET` or an OpenSpec change id.
 - `## Proof` is more than "tested locally".
+- When `## Proof` has a `<details>` block, each count in the summary above it (`36 ok`, `77 suites pass`; zero counts exempt) appears as a number in the pasted output. `pr-proof` in do-no-work prints both together. No details block, no comparison.
 
 Editing the title or body re-runs the check because callers trigger on `edited`.
 

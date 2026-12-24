@@ -66,7 +66,7 @@ expect "skeleton-only Risk + rollback fails" 1 "$(with_risk "$SKEL_RISK")"
 expect "skeleton with comment hints only fails" 1 "$(with_proof "<!-- hint -->
 $SKEL_PROOF")"
 expect "CRLF skeleton-only Proof fails" 1 "$(with_proof "$SKEL_PROOF" | crlf)"
-expect "filled details block passes" 0 "$(with_proof '87 ok, 0 FAIL
+expect "filled details block passes" 0 "$(with_proof '2 ok, 0 FAIL
 
 <details>
 <summary>Full output</summary>
@@ -74,6 +74,7 @@ expect "filled details block passes" 0 "$(with_proof '87 ok, 0 FAIL
 ```
 ok - a
 ok - b
+2 ok, 0 FAIL
 ```
 
 </details>')"
@@ -97,7 +98,7 @@ expect "details open skeleton fails" 1 "$(with_proof '<details open>
 ```
 ```
 </details>')"
-expect "summary line plus empty skeleton passes" 0 "$(with_proof "87 ok, 0 FAIL
+expect "summary line plus empty skeleton passes" 0 "$(with_proof "all suites green
 $SKEL_PROOF")"
 expect "labels with text pass" 0 "$(with_risk '**Risk:** low, docs only.
 **Rollback:** revert the PR.')"
@@ -108,8 +109,160 @@ expect "plain text Risk (old style) passes" 0 "$(with_risk 'Low. Revert the PR.'
 expect "new-shape template filled passes" 0 "$(cat PULL_REQUEST_TEMPLATE.md | sed \
   -e 's|^<!-- One line: what changed. -->|Add login page.|' \
   -e 's|^<!-- Ticket.*-->|[ABC-1] users cannot sign in.|' \
-  -e 's|^<!-- Required\. One line.*-->|87 ok, 0 FAIL|' \
+  -e 's|^<!-- Required\. One line.*-->|all suites green|' \
   -e 's|^\*\*Risk:\*\*.*|**Risk:** low.|')"
+
+MATCH_BLOCK='36 ok, 0 FAIL, exit 0, head bab89163a411
+
+<details>
+<summary>Full output</summary>
+
+```
+$ bash tests/pr_proof_test.sh
+ok   a
+pr-proof: 36 ok, 0 FAIL, exit 0, head bab89163a411
+```
+
+</details>'
+expect "pr-proof block passes" 0 "$(with_proof "$MATCH_BLOCK")"
+expect "pr-proof block with CRLF passes" 0 "$(with_proof "$MATCH_BLOCK" | crlf)"
+
+PAST_89='77 suites pass, 0 FAIL (`./tests/run-all.sh` at head 1780bb3, after merging #95 and main).
+
+<details>
+<summary>Full output</summary>
+
+```
+name                               result seconds
+apply_test.sh                      pass   40
+team_proof_gate_test.sh            pass   75
+team_status_test.sh                pass   5
+test_isolation_test.sh             pass   215
+verify_test.sh                     pass   49
+worktree_guard_test.sh             pass   5
+tighten-tier                       pass   1
+```
+
+</details>'
+expect "do-no-work #89: 77 suites claimed, 77 not in the output, fails" 1 "$(with_proof "$PAST_89")"
+got_msg=$(printf '%s' "$(with_proof "$PAST_89")" | bash "$CHECK" 2>&1 || true)
+if printf '%s\n' "$got_msg" | grep -q "^::error::'## Proof' summary claims 77 but"; then
+  echo "ok   - do-no-work #89: the error names the number"
+else
+  echo "FAIL - do-no-work #89: the error names the number"
+  failures=$((failures + 1))
+fi
+expect "claim not in the output fails" 1 "$(with_proof '645 ok, 0 FAIL
+
+<details>
+<summary>Full output</summary>
+
+```
+ok - a
+169 ok, 0 FAIL
+```
+
+</details>')"
+expect "claimed number only inside a longer number fails" 1 "$(with_proof '17 ok
+
+<details>
+<summary>Full output</summary>
+
+```
+1700 ok
+```
+
+</details>')"
+expect "claimed number inside a decimal fails" 1 "$(with_proof '5 passed
+
+<details>
+<summary>Full output</summary>
+
+```
+took 1.5 seconds
+```
+
+</details>')"
+expect "second claim missing fails" 1 "$(with_proof '10 passed, 3 failed
+
+<details>
+<summary>Full output</summary>
+
+```
+10 passed
+```
+
+</details>')"
+expect "zero counts need not appear" 0 "$(with_proof '10 passed, 0 failed
+
+<details>
+<summary>Full output</summary>
+
+```
+10 passed
+```
+
+</details>')"
+expect "claims in several words are all checked" 1 "$(with_proof 'team_lib 1077 ok, team_status 104 ok
+
+<details>
+<summary>Full output</summary>
+
+```
+$ bash tests/team_lib_test.sh  1077 ok, 0 FAIL
+```
+
+</details>')"
+expect "output in a second details block counts" 0 "$(with_proof '5 ok, 6 ok
+
+<details>
+<summary>one</summary>
+
+```
+5 ok
+```
+
+</details>
+
+<details>
+<summary>two</summary>
+
+```
+6 ok
+```
+
+</details>')"
+expect "no details block skips the comparison" 0 "$(with_proof '645 ok, 0 FAIL')"
+expect "numbers before a non-count word are not claims" 0 "$(with_proof '301 code / 364 test lines, head 1571ba7
+
+<details>
+<summary>Full output</summary>
+
+```
+x
+```
+
+</details>')"
+expect "a hex head ending in digits is not a claim" 0 "$(with_proof 'head abc123 ok
+
+<details>
+<summary>Full output</summary>
+
+```
+x
+```
+
+</details>')"
+expect "claim in the output but not the summary is ignored" 0 "$(with_proof 'all green
+
+<details>
+<summary>Full output</summary>
+
+```
+645 ok
+```
+
+</details>')"
 
 expect_title() {
   local name="$1" want="$2" title="$3"

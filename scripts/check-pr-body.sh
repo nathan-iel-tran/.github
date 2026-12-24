@@ -137,6 +137,58 @@ check_proof_claim() {
   fail "'## Proof' only claims the work was tested; paste what ran and the result"
 }
 
+proof_count_gaps() {
+  printf '%s\n' "$stripped" | tr -d '\r' | awk '
+    function has_num(text, n,    off, rest, i, b, a) {
+      off = 0
+      rest = text
+      while ((i = index(rest, n)) > 0) {
+        b = (off + i > 1) ? substr(text, off + i - 1, 1) : ""
+        a = substr(text, off + i + length(n), 1)
+        if (b !~ /[0-9.]/ && a !~ /[0-9]/) return 1
+        off += i
+        rest = substr(text, off + 1)
+      }
+      return 0
+    }
+    /^##[[:space:]]/ {
+      h = $0
+      sub(/^##[[:space:]]+/, "", h)
+      sub(/[[:space:]]+$/, "", h)
+      in_sec = (tolower(h) == "proof")
+      in_det = 0
+      next
+    }
+    !in_sec { next }
+    {
+      t = $0
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", t)
+      if (t ~ /^<details[^>]*>$/) { in_det = 1; seen_det = 1; next }
+      if (t == "</details>") { in_det = 0; next }
+      if (in_det) { out = out "\n" $0 } else if (!seen_det) { summary = summary "\n" $0 }
+    }
+    END {
+      if (!seen_det) exit 0
+      s = tolower(summary)
+      while (match(s, /[0-9]+[ \t]+([a-z_-]+[ \t]+)?(ok|pass|passed|passes|passing|fail|failed|failing)([^a-z]|$)/)) {
+        claim = substr(s, RSTART, RLENGTH)
+        before = (RSTART > 1) ? substr(s, RSTART - 1, 1) : ""
+        s = substr(s, RSTART + RLENGTH - 1)
+        if (before ~ /[a-z0-9.]/) continue
+        n = claim
+        sub(/[^0-9].*/, "", n)
+        if (n + 0 > 0 && !has_num(out, n) && !(n in seen)) { seen[n] = 1; printf "%s ", n }
+      }
+    }'
+}
+
+check_proof_counts() {
+  local gaps
+  gaps=$(proof_count_gaps)
+  [ -z "$gaps" ] && return 0
+  fail "'## Proof' summary claims ${gaps% } but the pasted output inside <details> never shows that number; paste the real output or fix the counts (bin/pr-proof makes both)"
+}
+
 for heading in "${REQUIRED[@]}"; do
   status=0
   content=$(section_content "$heading") || status=$?
@@ -150,7 +202,7 @@ for heading in "${REQUIRED[@]}"; do
   fi
   case "$heading" in
     Why) check_why_id "$content" ;;
-    Proof) check_proof_claim "$content" ;;
+    Proof) check_proof_claim "$content"; check_proof_counts ;;
   esac
 done
 
