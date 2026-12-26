@@ -9,4 +9,4 @@
 ## 3. Wrap-up
 - [x] 3.1 README, `docs/checks.md`, `openspec/config.yaml`, CLAUDE.md, CHANGELOG chore-3
 - [x] 3.2 `openspec validate --all --strict`, all three test scripts print all passed, actionlint
-- [ ] 3.3 Benchmark before and after in the PR Proof
+- [x] 3.3 Benchmark before and after in the PR Proof
