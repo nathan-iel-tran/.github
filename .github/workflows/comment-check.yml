@@ -30,12 +30,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: nathan-iel-tran/.github
-          ref: ${{ inputs.ref }}
-          path: .comment-check
-          persist-credentials: false
+      - name: Fetch checker
+        env:
+          CHECKER_REF: ${{ inputs.ref }}
+        run: |
+          mkdir -p .comment-check/scripts
+          for f in check-comments.sh comment-scan.awk; do
+            curl -fsSL --retry 2 -o ".comment-check/scripts/${f}" "https://raw.githubusercontent.com/nathan-iel-tran/.github/${CHECKER_REF}/scripts/${f}"
+          done
       - name: Check added lines for disallowed comments
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}

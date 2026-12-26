@@ -12,6 +12,7 @@ More diagrams: [docs/diagrams.md](docs/diagrams.md). Rules and known limits: [do
 - `PULL_REQUEST_TEMPLATE.md`: fleet PR template (What / Why / Proof / Risk + rollback / Checklist). GitHub pre-fills it on new PRs.
 - `.github/workflows/pr-template-check.yml` + `scripts/check-pr-body.sh`: fails a PR whose body is missing a section, leaves one empty, or breaks the hygiene rules. Bot PRs are skipped. Tests: `bash tests/test-check-pr-body.sh`.
 - `.github/workflows/comment-check.yml` + `scripts/check-comments.sh`, `scripts/comment-scan.awk`: fails a PR that adds comments outside the allowlist. Dependabot and Renovate PRs and PRs labelled `comments-ok` are skipped. Tests: `bash tests/test-check-comments.sh`.
+- Both workflows download only the scripts they run (`curl` from `raw.githubusercontent.com` at `ref`) instead of checking out this repo. A script that starts using a new sibling file must add it to the workflow's fetch list; `bash tests/test-checker-fetch.sh` enforces that.
 - `openspec/`: behaviour specs, one per capability. Changes go in `openspec/changes/<id>/`; see `CLAUDE.md`.
 
 Callers pin the workflow and checker by SHA, so a merge here changes nothing until each fleet repo bumps its pins.

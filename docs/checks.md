@@ -15,6 +15,8 @@ Editing the title or body re-runs the check because callers trigger on `edited`.
 
 ## Rollout
 
+Both workflows load their checker with a plain `curl` of the needed script files from `raw.githubusercontent.com` at `ref` (no `actions/checkout`, no token; this repo is public). A bad ref or a network error fails the step. Files per workflow: `check-pr-body.sh`; `check-comments.sh` and `comment-scan.awk`.
+
 Callers pin the workflow and checker by SHA, so a merge here changes nothing until each fleet repo bumps its `uses:` and `with: ref:` pins to the new commit. Expect red checks on open PRs whose title or body breaks the rules above; fix the PR text, not the check.
 
 ## comment-check
