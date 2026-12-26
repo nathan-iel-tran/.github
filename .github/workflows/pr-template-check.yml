@@ -23,12 +23,14 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runs_on) }}
     timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: nathan-iel-tran/.github
-          ref: ${{ inputs.ref }}
-          path: .pr-template-check
-          persist-credentials: false
+      - name: Fetch checker
+        env:
+          CHECKER_REF: ${{ inputs.ref }}
+        run: |
+          mkdir -p .pr-template-check/scripts
+          for f in check-pr-body.sh; do
+            curl -fsSL --retry 2 -o ".pr-template-check/scripts/${f}" "https://raw.githubusercontent.com/nathan-iel-tran/.github/${CHECKER_REF}/scripts/${f}"
+          done
       - name: Check PR body against template
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
