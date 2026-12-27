@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat-6: `.github/ISSUE_TEMPLATE/team-task.md` gives fleet repos a Team task issue form with the chief card's headings (Goal, Acceptance, Context, Assumptions, Out of scope); `tests/test-issue-template.sh` guards the headings (OpenSpec team-task-template).
 - feat-5: `pr-template` fails a Proof whose summary counts (`36 ok`, `77 suites pass`) do not appear in the output pasted inside its `<details>` block; zero counts and Proofs with no details block are not compared (OpenSpec proof-counts-in-output).
 - docs-2: Checklist item now reads "CHANGELOG entry; PLAN only if phase, next or blocked changed; follow-ups filed, not added to TODO", so parallel PRs stop editing the same PLAN.md and TODO.md lines and stop re-merging main after every merge (OpenSpec checklist-shared-files).
 - docs-1: diagram-design diagrams (fleet architecture, PR body check, comment check) in `docs/diagrams/`, `docs/diagrams.md`, `docs/checks.md` for the rules moved out of the README, a shorter README, refreshed CLAUDE.md and `openspec/config.yaml`. OpenSpec: the five finished changes are archived (adds `comment-check` and `comment-check-workflow` specs), stale spec text fixed, `repo-docs` spec added.
