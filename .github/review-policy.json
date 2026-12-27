@@ -1,0 +1,14 @@
+{
+  "land_allow": [],
+  "owner_only": [
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".claude/*",
+    "PULL_REQUEST_TEMPLATE.md",
+    "scripts/*",
+    ".github/workflows/*",
+    ".github/ISSUE_TEMPLATE/*",
+    "openspec/specs/*",
+    "openspec/config.yaml"
+  ]
+}
