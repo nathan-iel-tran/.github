@@ -4,10 +4,10 @@
     "CLAUDE.md",
     "AGENTS.md",
     ".claude/*",
-    "PULL_REQUEST_TEMPLATE.md",
+    "*issue_template*",
+    "*pull_request_template*",
     "scripts/*",
     ".github/workflows/*",
-    ".github/ISSUE_TEMPLATE/*",
     "openspec/specs/*",
     "openspec/config.yaml"
   ]

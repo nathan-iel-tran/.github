@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- chore-4: `.github/review-policy.json` marks CLAUDE.md, the PR template, `scripts/`, workflows, issue templates and `openspec/specs/` owner-only for `land`, so the reusable workflows and checkers other repos pin never land under the grant; docs, tests, README, changelog and OpenSpec changes stay on land's default allowlist.
+- chore-4: `.github/review-policy.json` marks CLAUDE.md, AGENTS.md, `.claude/`, issue and PR templates at any path (root, `.github/`, `docs/`), `scripts/`, workflows, `openspec/specs/` and `openspec/config.yaml` owner-only for `land`, so the reusable workflows and checkers other repos pin never land under the grant; docs, tests, README, changelog and OpenSpec changes stay on land's default allowlist.
 - feat-6: `.github/ISSUE_TEMPLATE/team-task.md` gives fleet repos a Team task issue form with the chief card's headings (Goal, Acceptance, Context, Assumptions, Out of scope); `tests/test-issue-template.sh` guards the headings (OpenSpec team-task-template).
 - feat-5: `pr-template` fails a Proof whose summary counts (`36 ok`, `77 suites pass`) do not appear in the output pasted inside its `<details>` block; zero counts and Proofs with no details block are not compared (OpenSpec proof-counts-in-output).
 - docs-2: Checklist item now reads "CHANGELOG entry; PLAN only if phase, next or blocked changed; follow-ups filed, not added to TODO", so parallel PRs stop editing the same PLAN.md and TODO.md lines and stop re-merging main after every merge (OpenSpec checklist-shared-files).
