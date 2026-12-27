@@ -13,6 +13,7 @@ context: |
     - scripts/check-comments.sh + scripts/comment-scan.awk: the comment-check (added lines only)
     - tests/test-check-comments.sh: fixture tests for comment-check
     - tests/test-checker-fetch.sh: static test that each reusable workflow fetches exactly the script files it runs
+    - .github/ISSUE_TEMPLATE/team-task.md: fleet default issue template; tests/test-issue-template.sh checks its headings
     - .github/workflows/comment-check.yml: reusable workflow for comment-check
     - .github/workflows/pr-template-check.yml: reusable workflow (workflow_call)
     - .github/workflows/ci.yml: runs both test scripts, and dogfoods both checks on this repo's own PRs
@@ -32,6 +33,7 @@ context: |
     - bash tests/test-check-pr-body.sh
     - bash tests/test-check-comments.sh
     - bash tests/test-checker-fetch.sh
+    - bash tests/test-issue-template.sh
 
   Lint: none configured.
   Specs: openspec validate --all --strict
