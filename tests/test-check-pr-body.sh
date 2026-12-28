@@ -388,12 +388,14 @@ expect_head "head: do-no-work 256 at its stale head fails" 1 7ec4578007a3fbe6aca
 expect_head "head: do-no-work 250 at its stale head fails" 1 7e4a8229e08a29f49cfe8f37c0fd37491d8ffaa4 "$STALE" "$(fixture 250)"
 expect_head "head: do-no-work 274 at a newer head fails" 1 0123456789abcdef0123456789abcdef01234567 "$STALE" "$(fixture 274)"
 expect_head "head: do-no-work 254 at its stale head fails on head" 1 "$HEAD_A" "$STALE" "$(fixture 254)"
+expect_head "head: do-no-work 254 at its stamped head fails on counts only" 1 39c2ba28debca00000000000000000000000abcd "summary claims 169" "$(fixture 254)"
+out254=$(fixture 254 | PR_HEAD_SHA=39c2ba28debca00000000000000000000000abcd bash "$CHECK" 2>&1 || true)
+if printf '%s\n' "$out254" | grep -q 'PR head'; then echo "FAIL - head: do-no-work 254 at its stamped head has no head error"; failures=$((failures + 1)); else echo "ok   - head: do-no-work 254 at its stamped head has no head error"; fi
 expect_head "head: do-no-work 274 at its matching head passes" 0 ce171356bd74a00000000000000000000000abcd "" "$(fixture 274)"
 expect_head "head: do-no-work 256 at its matching head passes" 0 7ef446699a45a00000000000000000000000abcd "" "$(fixture 256)"
 expect_head "head: do-no-work 250 at its matching head passes" 0 a21da18640c4a00000000000000000000000abcd "" "$(fixture 250)"
 
 SUMMARY_LINE='3 ok, 0 FAIL, exit 0, head ce171356bd74'
-with_summary() { with_proof "$1"; }
 FULL=ce171356bd74a00000000000000000000000abcd
 expect_head "head: screenshot Proof without a pr-proof line passes" 0 "$FULL" "" "$FILLED"
 expect_head "head: prose mentioning head is not a pr-proof line" 0 "$FULL" "" "$(with_proof 'Moved the head of the table; pytest: 12 passed')"
@@ -420,6 +422,9 @@ expect_head "head: line outside Proof is ignored" 0 "$FULL" "" "$FILLED
 - 3 ok, 0 FAIL, head a21da18640c4"
 expect_head "head: line in an HTML comment is ignored" 0 "$FULL" "" "$(with_proof '<!-- 3 ok, 0 FAIL, head a21da18640c4 --> pytest: 12 passed')"
 expect_head "head: env sha that is not 40 hex fails" 1 ce171356bd74 'PR_HEAD_SHA' "$(with_proof "$SUMMARY_LINE")"
+SHA256=ce171356bd74a00000000000000000000000abcd000000000000000000000000
+expect_head "head: 64 char env sha passes" 0 "$SHA256" "" "$(with_proof "$SUMMARY_LINE")"
+expect_head "head: uppercase env sha fails" 1 "CE171356BD74A00000000000000000000000ABCD" 'PR_HEAD_SHA' "$(with_proof "$SUMMARY_LINE")"
 expect_head "head: empty env sha fails" 1 "" 'PR_HEAD_SHA' "$(with_proof "$SUMMARY_LINE")"
 expect_head "head: env sha is the only source of truth" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head a21da18640c4
 
