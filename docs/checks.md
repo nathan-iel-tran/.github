@@ -10,6 +10,7 @@ Rules, overrides and known limits for the two fleet checks. Behaviour is specifi
 - `## Why` opens with an ID: ticket, `NO-TICKET` or an OpenSpec change id.
 - `## Proof` is more than "tested locally".
 - When `## Proof` has a `<details>` block, each count in the summary above it (`36 ok`, `77 suites pass`; zero counts exempt) appears as a number in the pasted output. `pr-proof` in do-no-work prints both together. No details block, no comparison.
+- Proof head (from the `PR_HEAD_SHA` env, which `pr-template-check.yml` sets from `github.event.pull_request.head.sha`; skipped when unset): every `pr-proof` line in `## Proof` (`50 ok, 0 FAIL, exit 0, head ce171356bd74`, the summary and the `pr-proof:` footer) must carry a 7 to 40 char hex SHA that is a prefix of the PR head. The same SHA repeated is normal; two different SHAs, a short or non-hex SHA and `(dirty tree)` fail. The head is never read from the body. A Proof with no `pr-proof` line (a screenshot, prose) is not compared, because no other rule requires one.
 
 Editing the title or body re-runs the check because callers trigger on `edited`.
 

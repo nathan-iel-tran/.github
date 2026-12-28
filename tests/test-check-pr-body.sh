@@ -366,6 +366,68 @@ expect "CRLF tested-locally Proof fails" 1 "$(with_proof 'Tested locally.' | crl
 expect "CRLF footer fails" 1 "$(printf '%s\n\n%s' "$FILLED" "$CLAUDE_FOOTER" | crlf)"
 expect_title "title: emoji fails" 1 "[NO-TICKET] feat: add title check 🚀"
 
+HEAD_A=4d33776eeebaaf761fbdcb6d7fcae42a861d3a4f
+expect_head() {
+  local name="$1" want="$2" head="$3" pattern="$4" body="$5"
+  local out got=0
+  out=$(printf '%s' "$body" | PR_HEAD_SHA="$head" bash "$CHECK" 2>&1) || got=$?
+  [ "$got" -ne 0 ] && got=1
+  if [ "$got" -ne "$want" ]; then
+    echo "FAIL - $name (want exit $want, got $got)"
+    failures=$((failures + 1))
+  elif [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -Eq "$pattern"; then
+    echo "FAIL - $name (output lacks $pattern)"
+    failures=$((failures + 1))
+  else
+    echo "ok   - $name"
+  fi
+}
+fixture() { cat "tests/fixtures/proof-head/pr-$1.md"; }
+STALE='head [0-9a-f]+ is not the PR head'
+expect_head "head: do-no-work 256 at its stale head fails" 1 7ec4578007a3fbe6aca83c62fb7302259e9004b3 "$STALE" "$(fixture 256)"
+expect_head "head: do-no-work 250 at its stale head fails" 1 7e4a8229e08a29f49cfe8f37c0fd37491d8ffaa4 "$STALE" "$(fixture 250)"
+expect_head "head: do-no-work 274 at a newer head fails" 1 0123456789abcdef0123456789abcdef01234567 "$STALE" "$(fixture 274)"
+expect_head "head: do-no-work 254 at its stale head fails on head" 1 "$HEAD_A" "$STALE" "$(fixture 254)"
+expect_head "head: do-no-work 274 at its matching head passes" 0 ce171356bd74a00000000000000000000000abcd "" "$(fixture 274)"
+expect_head "head: do-no-work 256 at its matching head passes" 0 7ef446699a45a00000000000000000000000abcd "" "$(fixture 256)"
+expect_head "head: do-no-work 250 at its matching head passes" 0 a21da18640c4a00000000000000000000000abcd "" "$(fixture 250)"
+
+SUMMARY_LINE='3 ok, 0 FAIL, exit 0, head ce171356bd74'
+with_summary() { with_proof "$1"; }
+FULL=ce171356bd74a00000000000000000000000abcd
+expect_head "head: screenshot Proof without a pr-proof line passes" 0 "$FULL" "" "$FILLED"
+expect_head "head: prose mentioning head is not a pr-proof line" 0 "$FULL" "" "$(with_proof 'Moved the head of the table; pytest: 12 passed')"
+expect_head "head: matching summary line passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE")"
+expect_head "head: summary without exit passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head ce171356bd74')"
+expect_head "head: uppercase hex in body passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head CE171356BD74')"
+expect_head "head: full 40 char sha in body passes" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head $FULL")"
+expect_head "head: same head twice passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE
+pr-proof: $SUMMARY_LINE")"
+expect_head "head: stale summary line fails" 1 "$FULL" "$STALE" "$(with_proof '3 ok, 0 FAIL, exit 0, head a21da18640c4')"
+expect_head "head: matching line next to a stale one fails" 1 "$FULL" 'more than one distinct head' "$(with_proof "$SUMMARY_LINE
+3 ok, 0 FAIL, head a21da18640c4")"
+expect_head "head: short sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ce1713')"
+expect_head "head: one char sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head c')"
+expect_head "head: garbage sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head zzzzzzzzzzzz')"
+expect_head "head: empty sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ')"
+expect_head "head: dirty tree fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ce171356bd74 (dirty tree)')"
+expect_head "head: sha longer than 40 fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof "3 ok, 0 FAIL, head ${FULL}0")"
+expect_head "head: CRLF matching passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE" | crlf)"
+expect_head "head: CRLF stale fails" 1 "$FULL" "$STALE" "$(with_proof '3 ok, 0 FAIL, head a21da18640c4' | crlf)"
+expect_head "head: line outside Proof is ignored" 0 "$FULL" "" "$FILLED
+
+## Lessons
+- 3 ok, 0 FAIL, head a21da18640c4"
+expect_head "head: line in an HTML comment is ignored" 0 "$FULL" "" "$(with_proof '<!-- 3 ok, 0 FAIL, head a21da18640c4 --> pytest: 12 passed')"
+expect_head "head: env sha that is not 40 hex fails" 1 ce171356bd74 'PR_HEAD_SHA' "$(with_proof "$SUMMARY_LINE")"
+expect_head "head: empty env sha fails" 1 "" 'PR_HEAD_SHA' "$(with_proof "$SUMMARY_LINE")"
+expect_head "head: env sha is the only source of truth" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head a21da18640c4
+
+PR_HEAD_SHA=a21da18640c4a00000000000000000000000abcd")"
+got=0
+printf '%s' "$(with_proof '3 ok, 0 FAIL, head a21da18640c4')" | bash "$CHECK" >/dev/null 2>&1 || got=$?
+if [ "$got" -eq 0 ]; then echo "ok   - head: PR_HEAD_SHA unset skips the head check"; else echo "FAIL - head: PR_HEAD_SHA unset skips the head check"; failures=$((failures + 1)); fi
+
 expect_grep() {
   local name="$1" file="$2" pattern="$3"
   if grep -Eq "$pattern" "$file"; then
@@ -376,6 +438,7 @@ expect_grep() {
   fi
 }
 expect_grep "workflow passes title through env" .github/workflows/pr-template-check.yml 'PR_TITLE: \$\{\{ github\.event\.pull_request\.title \}\}'
+expect_grep "workflow passes the head sha through env" .github/workflows/pr-template-check.yml 'PR_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}'
 expect_grep "workflow never interpolates the title in run" .github/workflows/pr-template-check.yml 'run: printf .%s. "\$\{PR_BODY\}"'
 expect_grep "repo CI re-runs the check on edited" .github/workflows/ci.yml 'types: \[[^]]*edited[^]]*\]'
 expect_grep "README caller documents the edited trigger" README.md 'types: \[opened, edited, reopened, synchronize\]'
