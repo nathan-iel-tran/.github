@@ -57,7 +57,7 @@
 <rect x="592" y="104" width="56" height="12" rx="2" fill="none" stroke="#e8e5e1" stroke-width="0.8" stroke-opacity="0.4"/>
 <text x="620" y="113" fill="#B3AEA7" font-size="7" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">WORKFLOW</text>
 <text x="680" y="142" fill="#E8E5E1" font-size="12" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600" text-anchor="middle">pr-template-check.yml</text>
-<text x="680" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">skips Bot authors</text>
+<text x="680" y="158" fill="#9A9590" font-size="9" font-family="'Space Mono', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">skips Dependabot</text>
 <rect x="584" y="304" width="192" height="84" rx="6" fill="#1C1B19"/>
 <rect x="584" y="304" width="192" height="84" rx="6" fill="#e8e5e1" stroke="#B3AEA7" stroke-width="1" fill-opacity="0.05"/>
 <rect x="592" y="312" width="56" height="12" rx="2" fill="none" stroke="#e8e5e1" stroke-width="0.8" stroke-opacity="0.4"/>
