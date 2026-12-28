@@ -71,6 +71,11 @@ check_workflow comment-check.yml
 assert "comment-check.yml still checks out the calling repo with full history" \
   grep -qF 'fetch-depth: 0' .github/workflows/comment-check.yml
 
+assert "pr-template-check.yml skips only dependabot" \
+  grep -qxF "    if: github.event.pull_request.user.login != 'dependabot[bot]'" .github/workflows/pr-template-check.yml
+assert "pr-template-check.yml does not skip every Bot user type" \
+  bash -c '! grep -qF "user.type" "$1"' _ .github/workflows/pr-template-check.yml
+
 assert "needed_files follows a sibling reference" \
   bash -c 'source /dev/stdin <<<"$(sed -n "/^needed_files()/,/^}/p" tests/test-checker-fetch.sh)"; [ "$(needed_files check-comments.sh)" = "check-comments.sh comment-scan.awk" ]'
 
