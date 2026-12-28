@@ -1,8 +1,6 @@
 #!/bin/bash
 # Fail if a PR body is missing a required template section or leaves it empty.
 # Usage: check-pr-body.sh <body-file>   (or body on stdin)
-# PR_HEAD_SHA (the full head SHA from the workflow event, never from the body), when set, makes every
-# pr-proof line in Proof ("N ok, M FAIL[, exit E], head <sha>") name a prefix of that SHA.
 # HTML comments (the template's hints) and the template's empty skeleton lines
 # (<details>/<summary> tags, bare code fences, bare **Label:**) don't count as content.
 set -euo pipefail
