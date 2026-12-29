@@ -7,6 +7,7 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 - bash (`#!/bin/bash`, `set -euo pipefail`) and awk only. GitHub Actions. No lint is configured and no dependencies may be added without asking.
 - Test: `bash tests/test-check-pr-body.sh`, `bash tests/test-check-comments.sh`, `bash tests/test-checker-fetch.sh` and `bash tests/test-issue-template.sh`; each must print `all passed`. CI runs all four.
 - Specs: `openspec validate --all --strict`.
+- Changelog: never edit `CHANGELOG.md` in a PR. Add `changelog.d/<type-N>.md` with one line and no ID; `./scripts/changelog.sh next <feat|fix|docs|chore>` gives the ID; a branch named `<id>-<slug>` reserves it. Also `bash tests/test-changelog.sh`.
 - Template headings and checker pass/fail semantics are a fleet-wide contract. Add the failing test case first.
 - This repo's workflows run on `ubuntu-latest` because it is public; fleet callers default to the self-hosted runner.
 

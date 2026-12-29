@@ -20,6 +20,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Changelog fragments
+        run: ./scripts/changelog.sh check
+      - name: CHANGELOG.md is not edited in PRs
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -qx CHANGELOG.md; then
+            echo "CHANGELOG.md is edited at release only; add changelog.d/<type-N>.md instead" >&2
+            exit 1
+          fi
+      - run: bash tests/test-changelog.sh
       - run: bash tests/test-check-pr-body.sh
       - run: bash tests/test-check-comments.sh
       - run: bash tests/test-checker-fetch.sh
