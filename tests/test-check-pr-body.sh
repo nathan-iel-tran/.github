@@ -438,6 +438,12 @@ expect_head "head: short and full sha of one commit pass" 0 "$FULL" "" "$(with_p
 pr-proof: 3 ok, 0 FAIL, head $FULL")"
 expect_head "head: full then short sha of one commit pass" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head $FULL
 pr-proof: 3 ok, 0 FAIL, head ce17135")"
+expect_head "head: headless prose after counts passes" 0 "$FULL" "" "$(with_proof 'Playwright: 12 ok, 0 fail, headless chromium')"
+expect_head "head: headers prose after counts passes" 0 "$FULL" "" "$(with_proof '12 ok, 0 fail, headers verified')"
+expect_head "head: head-to-head prose after counts passes" 0 "$FULL" "" "$(with_proof '5 ok, 0 fail, head-to-head run')"
+expect_head "head: numeric entity before stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head&#160;$STALE_HEX")"
+expect_head "head: colon newline stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head:
+$STALE_HEX")"
 expect_head "head: CRLF matching passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE" | crlf)"
 expect_head "head: CRLF stale fails" 1 "$FULL" "$STALE" "$(with_proof '3 ok, 0 FAIL, head a21da18640c4' | crlf)"
 expect_head "head: line outside Proof is ignored" 0 "$FULL" "" "$FILLED

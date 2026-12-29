@@ -190,7 +190,7 @@ check_proof_counts() {
 }
 
 NBSP=$(printf '\302\240')
-PROOF_HEAD_RE='[0-9]+[[:space:]]+ok,[[:space:]]*[0-9]+[[:space:]]+fail(,[[:space:]]*exit[[:space:]]+[0-9]+)?,[[:space:]]*head:?[[:space:]]*(.*)$'
+PROOF_HEAD_RE='[0-9]+[[:space:]]+ok,[[:space:]]*[0-9]+[[:space:]]+fail(,[[:space:]]*exit[[:space:]]+[0-9]+)?,[[:space:]]*head(:[[:space:]]*|[[:space:]]+|$)(.*)$'
 PROOF_HEAD_VALUE_RE='^[`*_]*([0-9a-f]+)([^[:alnum:]].*)?$'
 
 proof_head_lines() {
@@ -208,7 +208,7 @@ check_proof_head() {
   local line value token rest seen="" distinct=0 ok_shape=1 s
   while IFS= read -r line; do
     [[ "$line" =~ $PROOF_HEAD_RE ]] || continue
-    value=$(printf '%s' "${BASH_REMATCH[2]}" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
+    value=$(printf '%s' "${BASH_REMATCH[3]}" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
     token=""
     rest="$value"
     if [[ "$value" =~ $PROOF_HEAD_VALUE_RE ]]; then
