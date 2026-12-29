@@ -5,8 +5,9 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 ## Stack and commands
 
 - bash (`#!/bin/bash`, `set -euo pipefail`) and awk only. GitHub Actions. No lint is configured and no dependencies may be added without asking.
-- Test: `bash tests/test-check-pr-body.sh`, `bash tests/test-check-comments.sh`, `bash tests/test-checker-fetch.sh` and `bash tests/test-issue-template.sh`; each must print `all passed`. CI runs all four.
+- Test: `bash tests/test-check-pr-body.sh`, `bash tests/test-check-comments.sh`, `bash tests/test-checker-fetch.sh` and `bash tests/test-issue-template.sh` and `bash tests/test-changelog.sh`; each must print `all passed`. CI runs all five.
 - Specs: `openspec validate --all --strict`.
+- Changelog: never edit `CHANGELOG.md` in a PR. Add `changelog.d/<type-N>.md` with one line and no ID; `./scripts/changelog.sh next <feat|fix|docs|chore>` gives the ID; a branch named `<id>-<slug>` reserves it.
 - Template headings and checker pass/fail semantics are a fleet-wide contract. Add the failing test case first.
 - This repo's workflows run on `ubuntu-latest` because it is public; fleet callers default to the self-hosted runner.
 
@@ -14,8 +15,9 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 
 - `PULL_REQUEST_TEMPLATE.md`: the template.
 - `.github/workflows/`: `pr-template-check.yml` and `comment-check.yml` (both `workflow_call`, inputs `ref`, `runs_on`), `ci.yml` (tests, plus both checks on this repo's own PRs).
-- `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`.
-- `tests/`: one plain-bash test file per checker.
+- `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`; `changelog.sh` (fragment tool).
+- `changelog.d/`: one fragment per PR, folded into `CHANGELOG.md` at release.
+- `tests/`: one plain-bash test file per script.
 - `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits).
 - `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `repo-docs`) and `config.yaml`.
 
