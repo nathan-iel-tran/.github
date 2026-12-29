@@ -414,6 +414,30 @@ expect_head "head: garbage sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_pro
 expect_head "head: empty sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ')"
 expect_head "head: dirty tree fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ce171356bd74 (dirty tree)')"
 expect_head "head: sha longer than 40 fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof "3 ok, 0 FAIL, head ${FULL}0")"
+STALE_HEX=a21da18640c4
+NBSP=$(printf '\302\240')
+expect_head "head: doubled spaces stale fails" 1 "$FULL" "$STALE" "$(with_proof "3  ok,  0  FAIL,  head  $STALE_HEX")"
+expect_head "head: head then newline then stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head
+$STALE_HEX")"
+expect_head "head: head then newline then matching sha passes" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head
+ce171356bd74")"
+expect_head "head: colon after head stale fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head: $STALE_HEX")"
+expect_head "head: OK and fail lowercase stale fails" 1 "$FULL" "$STALE" "$(with_proof "3 OK, 0 fail, head $STALE_HEX")"
+expect_head "head: Head capitalised stale fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, Head $STALE_HEX")"
+expect_head "head: nbsp before stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head${NBSP}$STALE_HEX")"
+expect_head "head: html nbsp before stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head&nbsp;$STALE_HEX")"
+expect_head "head: nbsp before matching sha passes" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head${NBSP}ce171356bd74")"
+expect_head "head: bold matching sha passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head **ce171356bd74**')"
+expect_head "head: backtick matching sha passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head `ce171356bd74`')"
+expect_head "head: trailing period passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head ce171356bd74.')"
+expect_head "head: trailing path in parens passes" 0 "$FULL" "" "$(with_proof '3 ok, 0 FAIL, head ce171356bd74 (tests/foo.sh)')"
+expect_head "head: bold stale sha fails on head" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head **$STALE_HEX**")"
+expect_head "head: hex followed by letters fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof '3 ok, 0 FAIL, head ce171356bd74xyz')"
+expect_head "head: dirty tree after stale sha fails" 1 "$FULL" 'not a 7 to 40 char' "$(with_proof "3 ok, 0 FAIL, head $STALE_HEX (dirty tree)")"
+expect_head "head: short and full sha of one commit pass" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head ce171356bd74
+pr-proof: 3 ok, 0 FAIL, head $FULL")"
+expect_head "head: full then short sha of one commit pass" 0 "$FULL" "" "$(with_proof "3 ok, 0 FAIL, head $FULL
+pr-proof: 3 ok, 0 FAIL, head ce17135")"
 expect_head "head: CRLF matching passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE" | crlf)"
 expect_head "head: CRLF stale fails" 1 "$FULL" "$STALE" "$(with_proof '3 ok, 0 FAIL, head a21da18640c4' | crlf)"
 expect_head "head: line outside Proof is ignored" 0 "$FULL" "" "$FILLED
