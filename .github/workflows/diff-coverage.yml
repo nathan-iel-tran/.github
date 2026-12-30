@@ -72,12 +72,6 @@ jobs:
           MODE: ${{ inputs.mode }}
           EXCLUDE: ${{ inputs.exclude }}
         run: |
-          set -euo pipefail
-          mapfile -t files < <(find "$INPUT_DIR" -type f)
-          if [ "${#files[@]}" -ne 1 ]; then
-            echo "::error::the coverage artifact must hold exactly one file, found ${#files[@]}"
-            exit 2
-          fi
           bash .diff-coverage/scripts/diff-coverage.sh \
-            --coverage "${files[0]}" --base "origin/${BASE_REF}" \
+            --coverage "${INPUT_DIR}" --base "origin/${BASE_REF}" \
             --threshold "${THRESHOLD}" --mode "${MODE}" --exclude "${EXCLUDE}"

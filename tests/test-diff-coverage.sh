@@ -119,6 +119,70 @@ check "a flag with no value prints usage" 2 '^usage:' $?
 bash scripts/diff-coverage.sh --coverage $fx/lcov.info --diff-file $fx/change.diff --bogus x >"$out" 2>&1
 check "an unknown flag prints usage" 2 '^usage:' $?
 
+gen_case() {
+  local path="$1" total="$2" missed="$3" i
+  gen=$(mktemp -d)
+  {
+    printf 'diff --git a/%s b/%s\nnew file mode 100644\n--- /dev/null\n+++ b/%s\n@@ -0,0 +1,%s @@\n' "$path" "$path" "$path" "$total"
+    for ((i = 1; i <= total; i++)); do echo "+line$i"; done
+  } >"$gen/change.diff"
+  {
+    printf 'SF:%s\n' "$path"
+    for ((i = 1; i <= total; i++)); do
+      if [ "$i" -le "$missed" ]; then echo "DA:$i,0"; else echo "DA:$i,1"; fi
+    done
+    echo end_of_record
+  } >"$gen/lcov.info"
+}
+
+gen_case src/edge.py 200 1
+bash scripts/diff-coverage.sh --coverage "$gen/lcov.info" --diff-file "$gen/change.diff" --threshold 99.5 --mode enforce >"$out" 2>&1
+check "99.5% exactly at a 99.5 threshold passes" 0 '99.5% of 200' $?
+bash scripts/diff-coverage.sh --coverage "$gen/lcov.info" --diff-file "$gen/change.diff" --threshold 99.6 --mode enforce >"$out" 2>&1
+check "99.5% under a 99.6 threshold fails" 1 'is below 99.6%' $?
+rm -rf "$gen"
+
+gen_case src/edge.py 100 71
+bash scripts/diff-coverage.sh --coverage "$gen/lcov.info" --diff-file "$gen/change.diff" --threshold 29 --mode enforce >"$out" 2>&1
+check "29% exactly at a 29 threshold passes despite float rounding" 0 '29% of 100' $?
+rm -rf "$gen"
+
+gen_case 'src/a,b:c|d.py' 4 2
+bash scripts/diff-coverage.sh --coverage "$gen/lcov.info" --diff-file "$gen/change.diff" --threshold 90 --mode enforce >"$out" 2>&1
+check "annotation file paths escape comma and colon" 1 '^::error file=src/a%2Cb%3Ac\|d\.py,line=1,endLine=2::' $?
+: >"$summary"
+GITHUB_STEP_SUMMARY="$summary" bash scripts/diff-coverage.sh --coverage "$gen/lcov.info" --diff-file "$gen/change.diff" >"$out" 2>&1
+grep -qF '| src/a,b:c\|d.py | 2 | 2 | 1, 2 |' "$summary" && pass "summary table escapes a pipe in the path" || fail "summary: $(cat "$summary")"
+rm -rf "$gen"
+
+dir=$(mktemp -d)
+bash scripts/diff-coverage.sh --coverage "$dir" --diff-file $fx/change.diff >"$out" 2>&1
+check "an empty coverage directory fails" 2 'must hold exactly one file, found 0' $?
+cp $fx/lcov.info "$dir/a.info"
+cp $fx/lcov.info "$dir/b.info"
+bash scripts/diff-coverage.sh --coverage "$dir" --diff-file $fx/change.diff >"$out" 2>&1
+check "a coverage directory with two files fails" 2 'must hold exactly one file, found 2' $?
+rm "$dir/b.info"
+bash scripts/diff-coverage.sh --coverage "$dir" --diff-file $fx/change.diff --exclude 'src/gen/**' --threshold 70 >"$out" 2>&1
+check "a coverage directory with one file is used" 0 '75% of 8' $?
+rm -rf "$dir"
+
+nojq=$(mktemp -d)
+ln -s "$(command -v diff-cover)" "$nojq/diff-cover"
+PATH="$nojq" "$(command -v bash)" scripts/diff-coverage.sh --coverage $fx/lcov.info --diff-file $fx/change.diff >"$out" 2>&1
+check "a missing jq fails even under warn" 2 "'jq' is not installed" $?
+rm -rf "$nojq"
+
+(cd "$repo" && bash "$script" --coverage lcov.info --base no-such-ref) >"$out" 2>&1
+check "a diff-cover failure is a setup error, not a threshold failure" 2 'diff-cover failed' $?
+
+wf=.github/workflows/diff-coverage.yml
+grep -q 'fetch-depth: 0' $wf && pass "workflow checks out full history for the base diff" || fail "workflow lacks fetch-depth: 0"
+grep -q 'curl -fsSL --retry 2' $wf && pass "workflow curl fails on HTTP errors and retries" || fail "workflow curl flags"
+grep 'curl ' $wf | grep -q '\${{' && fail "workflow interpolates an expression into a curl line" || pass "no expression is interpolated into a curl line"
+grep -q 'CHECKER_REF: ${{ inputs.ref }}' $wf && pass "workflow reads ref from the environment" || fail "workflow CHECKER_REF"
+grep -q 'scripts/diff-coverage.sh' $wf && pass "workflow fetches and runs the script" || fail "workflow script path"
+
 if [ "$failures" -eq 0 ]; then
   echo "all passed"
 else

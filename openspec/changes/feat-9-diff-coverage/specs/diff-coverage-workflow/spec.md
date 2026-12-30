@@ -28,7 +28,7 @@
 - **THEN** `$GITHUB_STEP_SUMMARY` holds a table of covered and uncovered counts and the uncovered line numbers per file
 
 ### Requirement: A broken setup is never a warning
-The script SHALL exit non-zero in both modes for an unknown `mode`, a `threshold` outside 0 to 100, a missing or empty coverage file, or a missing `diff-cover` or `jq`.
+The script SHALL exit non-zero in both modes for an unknown `mode`, a `threshold` outside 0 to 100, a missing or empty coverage file, a coverage directory that does not hold exactly one file, a missing `diff-cover` or `jq`, or a failing `diff-cover` run. The percent SHALL be computed exactly, so a result equal to `threshold` passes.
 
 #### Scenario: Missing report
 - **WHEN** the coverage file is missing under `mode: warn`

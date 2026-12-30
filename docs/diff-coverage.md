@@ -9,7 +9,7 @@
 | `coverage-file` | required | Name of an artifact uploaded earlier in the same run. It must hold exactly one file, lcov or Cobertura XML. |
 | `threshold` | `90` | Minimum percent of changed executable lines that tests cover. |
 | `mode` | `warn` | `warn` annotates and passes. `enforce` fails the job under the threshold. |
-| `exclude` | empty | Newline-separated globs of paths to leave out (generated code, platform-specific code). Matched against the paths in the diff. |
+| `exclude` | empty | Newline-separated globs of paths to leave out (generated code, platform-specific code). Matched by diff-cover against the repo-relative path, the absolute path and the file name, so `*.py` excludes every Python file at any depth. |
 | `ref` | `main` | Ref of this repo to load the script from; pin the same SHA as `uses:`. |
 | `runs_on` | NUC | JSON runner label(s). |
 
@@ -19,7 +19,8 @@ Only lines the coverage report marks executable count. Comments, blank lines, do
 
 - `::warning` (or `::error` when enforce is failing) annotations on each uncovered range, with file and line.
 - A table in the job summary: covered and uncovered counts per file and the uncovered line numbers.
-- A bad `mode`, a bad `threshold`, a missing or empty coverage file or an artifact with more than one file fails the job in both modes. A broken setup is never reported as a warning.
+- A bad `mode`, a bad `threshold`, a missing or empty coverage file, an artifact with zero or several files, a missing `diff-cover` or `jq`, or a failing `diff-cover` run exits 2 in both modes. A broken setup is never reported as a warning.
+- The runner needs `python3` with `venv` (the job installs the pinned `diff-cover` into a temporary venv), `jq` and `curl`.
 
 ## Wiring a caller
 

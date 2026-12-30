@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +41,9 @@ jobs:
       - name: Install diff-cover at the version the workflow pins
         run: |
           version=$(sed -n 's/^  DIFF_COVER_VERSION: "\(.*\)"$/\1/p' .github/workflows/diff-coverage.yml)
-          pip install --quiet "diff-cover==${version}"
+          python3 -m venv "${RUNNER_TEMP}/diff-cover-venv"
+          "${RUNNER_TEMP}/diff-cover-venv/bin/pip" install --quiet "diff-cover==${version}"
+          echo "${RUNNER_TEMP}/diff-cover-venv/bin" >> "$GITHUB_PATH"
       - run: bash tests/test-diff-coverage.sh
 
   # Dogfood: this repo's own PRs must pass the check, loaded from the PR head.

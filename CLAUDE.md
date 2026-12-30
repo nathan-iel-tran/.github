@@ -20,8 +20,8 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 - `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`; `changelog.sh` (fragment tool).
 - `changelog.d/`: one fragment per PR, folded into `CHANGELOG.md` at release.
 - `tests/`: one plain-bash test file per script.
-- `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits), `runner-router.md` (pick-runner usage, token, failure behaviour).
-- `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `runner-router-workflow`, `repo-docs`) and `config.yaml`.
+- `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits), `runner-router.md` (pick-runner usage, token, failure behaviour), `diff-coverage.md` (caller wiring, warn-to-enforce flip).
+- `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `runner-router-workflow`, `diff-coverage-workflow`, `repo-docs`) and `config.yaml`.
 
 ## Deploy
 
