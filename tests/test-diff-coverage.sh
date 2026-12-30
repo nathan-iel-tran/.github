@@ -101,8 +101,23 @@ PATH="$nodc" "$(command -v bash)" scripts/diff-coverage.sh --coverage $fx/lcov.i
 check "a missing diff-cover fails even under warn" 2 "'diff-cover' is not installed" $?
 rm -rf "$nodc"
 
+run --coverage $fx/lcov.info --exclude "$(printf 'src/gen/**\r\n')" --threshold 70 --mode enforce
+check "exclude lines with CRLF endings still match" 0 '75% of 8' $?
+
 bash scripts/diff-coverage.sh >"$out" 2>&1
 check "no arguments prints usage" 2 '^usage:' $?
+
+bash scripts/diff-coverage.sh --coverage $fx/lcov.info >"$out" 2>&1
+check "neither --base nor --diff-file prints usage" 2 '^usage:' $?
+
+bash scripts/diff-coverage.sh --coverage $fx/lcov.info --base main --diff-file $fx/change.diff >"$out" 2>&1
+check "both --base and --diff-file prints usage" 2 '^usage:' $?
+
+bash scripts/diff-coverage.sh --coverage $fx/lcov.info --diff-file $fx/change.diff --mode >"$out" 2>&1
+check "a flag with no value prints usage" 2 '^usage:' $?
+
+bash scripts/diff-coverage.sh --coverage $fx/lcov.info --diff-file $fx/change.diff --bogus x >"$out" 2>&1
+check "an unknown flag prints usage" 2 '^usage:' $?
 
 if [ "$failures" -eq 0 ]; then
   echo "all passed"
