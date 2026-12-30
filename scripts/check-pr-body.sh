@@ -189,6 +189,74 @@ check_proof_counts() {
   fail "'## Proof' summary claims ${gaps% } but the pasted output inside <details> never shows that number; paste the real output or fix the counts (bin/pr-proof makes both)"
 }
 
+NBSP=$(printf '\302\240')
+PROOF_HEAD_RE='[0-9]+[[:space:]]+ok,[[:space:]]*[0-9]+[[:space:]]+fail(,[[:space:]]*exit[[:space:]]+[0-9]+)?,[[:space:]]*head(:[[:space:]]*|[[:space:]]+|$)(.*)$'
+PROOF_HEAD_VALUE_RE='^[`*_]*([0-9a-f]+)([^[:alnum:]].*)?$'
+
+proof_head_lines() {
+  printf '%s\n' "$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]' \
+    | sed -e "s/${NBSP}/ /g" -e 's/&nbsp;/ /g' -e 's/&#160;/ /g' \
+    | awk '
+      {
+        line = $0
+        if (line ~ /fail[^\n]*head:?[ \t]*$/ && (getline nxt) > 0) line = line " " nxt
+        print line
+      }'
+}
+
+check_proof_head() {
+  local line value token rest seen="" distinct=0 ok_shape=1 s
+  while IFS= read -r line; do
+    [[ "$line" =~ $PROOF_HEAD_RE ]] || continue
+    value=$(printf '%s' "${BASH_REMATCH[3]}" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
+    token=""
+    rest="$value"
+    if [[ "$value" =~ $PROOF_HEAD_VALUE_RE ]]; then
+      token="${BASH_REMATCH[1]}"
+      rest="${BASH_REMATCH[2]}"
+    fi
+    if [ "${#token}" -lt 7 ] || [ "${#token}" -gt 40 ] || [[ "$rest" == *dirty* ]]; then
+      [ "$ok_shape" -eq 1 ] && fail "'## Proof' has a pr-proof line whose head '${value}' is not a 7 to 40 char hex SHA; rerun bin/pr-proof on the pushed head"
+      ok_shape=0
+      continue
+    fi
+    local found=0 new=""
+    for s in $seen; do
+      case "$s" in
+        "$token"*) found=1; new="$new $s" ;;
+        *)
+          case "$token" in
+            "$s"*) found=1; new="$new $token" ;;
+            *) new="$new $s" ;;
+          esac
+          ;;
+      esac
+    done
+    if [ "$found" -eq 1 ]; then
+      seen="$new"
+    else
+      seen="$seen $token"
+      distinct=$((distinct + 1))
+    fi
+  done < <(proof_head_lines "$1")
+  [ "$ok_shape" -eq 1 ] || return 0
+  if [ "$distinct" -gt 1 ]; then
+    fail "'## Proof' has more than one distinct head (${seen# }); keep one pr-proof run on the PR head"
+    return 0
+  fi
+  [ "$distinct" -eq 0 ] && return 0
+  case "$PR_HEAD_SHA" in
+    "${seen# }"*) ;;
+    *) fail "'## Proof' head ${seen# } is not the PR head ${PR_HEAD_SHA:0:12}; rerun bin/pr-proof on the pushed head and update the body" ;;
+  esac
+}
+
+head_sha_valid=1
+if [ -n "${PR_HEAD_SHA+x}" ] && ! [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
+  fail "PR_HEAD_SHA must be the full lowercase head SHA from the workflow event"
+  head_sha_valid=0
+fi
+
 for heading in "${REQUIRED[@]}"; do
   status=0
   content=$(section_content "$heading") || status=$?
@@ -202,7 +270,11 @@ for heading in "${REQUIRED[@]}"; do
   fi
   case "$heading" in
     Why) check_why_id "$content" ;;
-    Proof) check_proof_claim "$content"; check_proof_counts ;;
+    Proof)
+      check_proof_claim "$content"
+      check_proof_counts
+      if [ -n "${PR_HEAD_SHA+x}" ] && [ "$head_sha_valid" -eq 1 ]; then check_proof_head "$content"; fi
+      ;;
   esac
 done
 

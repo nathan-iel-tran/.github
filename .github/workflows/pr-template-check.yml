@@ -35,4 +35,5 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: printf '%s' "${PR_BODY}" | bash .pr-template-check/scripts/check-pr-body.sh

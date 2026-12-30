@@ -10,6 +10,14 @@ Rules, overrides and known limits for the two fleet checks. Behaviour is specifi
 - `## Why` opens with an ID: ticket, `NO-TICKET` or an OpenSpec change id.
 - `## Proof` is more than "tested locally".
 - When `## Proof` has a `<details>` block, each count in the summary above it (`36 ok`, `77 suites pass`; zero counts exempt) appears as a number in the pasted output. `pr-proof` in do-no-work prints both together. No details block, no comparison.
+- Proof head (from the `PR_HEAD_SHA` env, which `pr-template-check.yml` sets from `github.event.pull_request.head.sha`; skipped when unset): every `pr-proof` line in `## Proof` (`50 ok, 0 FAIL, exit 0, head ce171356bd74`, the summary and the `pr-proof:` footer) must carry a 7 to 40 char hex SHA that is a prefix of the PR head. The same SHA repeated is normal; two different SHAs, a short or non-hex SHA and `(dirty tree)` fail. The head is never read from the body. A Proof with no `pr-proof` line (a screenshot, prose) is not compared, because no other rule requires one. Matching ignores case, repeated whitespace, no-break spaces, `head:` and a SHA on the line after `head`; text after the SHA is fine except `dirty`.
+
+Known limits of the Proof head check:
+
+- It compares only what the body says against the head at the time of the event. A body can still carry a correct head beside output from an older run, and a hand-typed `pr-proof` line with the right head passes.
+- Only the `N ok, M FAIL, head <sha>` shape is read. A line in another shape (`head` before the counts, `fails`, a different separator, the SHA split over more than two lines) is not compared.
+- A head with a trailing dirty marker other than the word `dirty` is accepted.
+- A pr-proof line inside a fenced code block still counts, so quoting an old run there fails.
 
 Editing the title or body re-runs the check because callers trigger on `edited`.
 
