@@ -216,7 +216,7 @@ check_proof_head() {
       rest="${BASH_REMATCH[2]}"
     fi
     if [ "${#token}" -lt 7 ] || [ "${#token}" -gt 40 ] || [[ "$rest" == *dirty* ]]; then
-      fail "'## Proof' has a pr-proof line whose head '${value}' is not a 7 to 40 char hex SHA; rerun bin/pr-proof on the pushed head"
+      [ "$ok_shape" -eq 1 ] && fail "'## Proof' has a pr-proof line whose head '${value}' is not a 7 to 40 char hex SHA; rerun bin/pr-proof on the pushed head"
       ok_shape=0
       continue
     fi

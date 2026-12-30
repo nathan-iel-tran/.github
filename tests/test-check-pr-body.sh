@@ -441,7 +441,13 @@ pr-proof: 3 ok, 0 FAIL, head ce17135")"
 expect_head "head: headless prose after counts passes" 0 "$FULL" "" "$(with_proof 'Playwright: 12 ok, 0 fail, headless chromium')"
 expect_head "head: headers prose after counts passes" 0 "$FULL" "" "$(with_proof '12 ok, 0 fail, headers verified')"
 expect_head "head: head-to-head prose after counts passes" 0 "$FULL" "" "$(with_proof '5 ok, 0 fail, head-to-head run')"
-expect_head "head: numeric entity before stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head&#160;$STALE_HEX")"
+DIRTY_LINE='3 ok, 0 FAIL, head ce171356bd74 (dirty tree)'
+two_bad=$(with_proof "$DIRTY_LINE
+pr-proof: $DIRTY_LINE" | PR_HEAD_SHA="$FULL" bash "$CHECK" 2>&1 || true)
+two_bad_errors=$(printf '%s\n' "$two_bad" | grep -c 'error' || true)
+if [ "$two_bad_errors" -eq 1 ]; then echo "ok   - head: several bad lines give one error"; else echo "FAIL - head: several bad lines give one error"; failures=$((failures + 1)); fi
+NUMENT='&#160;'
+expect_head "head: numeric entity before stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head${NUMENT}$STALE_HEX")"
 expect_head "head: colon newline stale sha fails" 1 "$FULL" "$STALE" "$(with_proof "3 ok, 0 FAIL, head:
 $STALE_HEX")"
 expect_head "head: CRLF matching passes" 0 "$FULL" "" "$(with_proof "$SUMMARY_LINE" | crlf)"
