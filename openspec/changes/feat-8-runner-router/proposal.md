@@ -27,4 +27,4 @@ Added: `runner-router-workflow`.
 - Pickup: callers pin `uses:` and `with: ref:` to the merge commit.
 - Adds `jq` as a runtime dependency of the pick job on the `nuc-light` runner; a missing `jq` degrades to the warning fallback.
 - No existing PR body or diff newly fails.
-- Files: `pick-runner.yml`, `scripts/pick-runner.sh`, `tests/test-pick-runner.sh`, `ci.yml`, README, `docs/runner-router.md`, `openspec/config.yaml`, `CLAUDE.md`, `changelog.d/feat-8.md`.
+- Files: `pick-runner.yml`, `scripts/pick-runner.sh`, `scripts/fetch-router-data.sh`, `tests/test-pick-runner.sh` and `tests/fixtures/pick-runner/`, `.github/actionlint.yaml`, `ci.yml`, README, `docs/runner-router.md`, `openspec/config.yaml`, `CLAUDE.md`, `changelog.d/feat-8.md`.

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -uo pipefail
+set -euo pipefail
 
 lane=""
 arm64_ok="false"
@@ -10,12 +10,16 @@ runners_file=""
 runners_error=""
 usage_file=""
 usage_error=""
+self_name=""
+data_dir=""
 
 die() { echo "pick-runner: $1" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || die "$1 needs a value"
   case "$1" in
+    --self) self_name="$2" ;;
+    --data-dir) data_dir="$2" ;;
     --lane) lane="$2" ;;
     --arm64-ok) arm64_ok="$2" ;;
     --trusted) trusted="$2" ;;
@@ -37,8 +41,16 @@ case "$lane" in
 esac
 case "$arm64_ok" in true | false) ;; *) die "--arm64-ok must be true or false" ;; esac
 case "$trusted" in true | false) ;; *) die "--trusted must be true or false" ;; esac
-case "$threshold_pct" in '' | *[!0-9.]*) die "--threshold-pct must be a number" ;; esac
-case "$included_minutes" in '' | *[!0-9.]*) die "--included-minutes must be a number" ;; esac
+number_re='^[0-9]+(\.[0-9]+)?$'
+[[ "$threshold_pct" =~ $number_re ]] || die "--threshold-pct must be a number"
+[[ "$included_minutes" =~ $number_re ]] || die "--included-minutes must be a number"
+
+if [ -n "$data_dir" ]; then
+  if [ -f "$data_dir/runners.json" ]; then runners_file="$data_dir/runners.json"; fi
+  if [ -f "$data_dir/runners.error" ]; then runners_error=$(cat "$data_dir/runners.error"); fi
+  if [ -f "$data_dir/usage.json" ]; then usage_file="$data_dir/usage.json"; fi
+  if [ -f "$data_dir/usage.error" ]; then usage_error=$(cat "$data_dir/usage.error"); fi
+fi
 
 self_hosted() { printf '["self-hosted","%s"]\n' "$1"; }
 
@@ -60,8 +72,8 @@ total=$(jq '.total_count // 0' "$runners_file")
 [ "$listed" -ge "$total" ] || fallback "runner list is truncated: $listed of $total runners returned"
 
 idle_with_label() {
-  jq -e --arg label "$1" '
-    [.runners[] | select(.status == "online" and .busy == false and any(.labels[]?; .name == $label))] | length > 0
+  jq -e --arg label "$1" --arg self "$self_name" '
+    [.runners[] | select(.status == "online" and (.busy == false or ($self != "" and .name == $self)) and any(.labels[]?; .name == $label))] | length > 0
   ' "$runners_file" >/dev/null
 }
 

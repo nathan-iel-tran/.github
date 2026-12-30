@@ -1,0 +1,7 @@
+{
+  "total_count": 2,
+  "runners": [
+    {"id": 2, "name": "nuc-2", "os": "linux", "status": "online", "busy": false,
+     "labels": [{"id": 1, "name": "self-hosted", "type": "read-only"}, {"id": 2, "name": "nuc", "type": "custom"}]}
+  ]
+}

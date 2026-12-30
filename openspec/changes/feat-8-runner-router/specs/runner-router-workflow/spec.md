@@ -30,6 +30,18 @@
 ### Requirement: Degrades to today's behaviour
 The job SHALL run on `["self-hosted","nuc-light"]`. When `RUNNER_ROUTER_TOKEN` is unset, an API call fails, or its response cannot be parsed, the job SHALL print a `::warning::` annotation naming the cause, SHALL output the lane's self-hosted label (`["self-hosted","nuc"]` for heavy, `["self-hosted","nuc-light"]` for light) and SHALL NOT fail. A billing failure SHALL NOT matter when an idle runner was found.
 
+#### Scenario: The job counts its own runner as idle
+- **WHEN** the only `nuc-light` runner is busy because it is running the pick job itself and `lane` is `light`
+- **THEN** `runner` is `["self-hosted","nuc-light"]`
+
+#### Scenario: Token stays off command lines
+- **WHEN** the job calls the GitHub API
+- **THEN** the token is passed to `curl` on standard input, never as a command-line argument
+
+#### Scenario: Invalid input
+- **WHEN** `lane`, `threshold_pct` or `included_minutes` is invalid
+- **THEN** the pick step fails
+
 #### Scenario: Token missing
 - **WHEN** `RUNNER_ROUTER_TOKEN` is empty
 - **THEN** a warning says so and `runner` is the lane's self-hosted label

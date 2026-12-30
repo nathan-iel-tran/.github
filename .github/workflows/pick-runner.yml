@@ -56,7 +56,7 @@ jobs:
           CHECKER_REF: ${{ inputs.ref }}
         run: |
           mkdir -p .pick-runner/scripts
-          for f in pick-runner.sh; do
+          for f in pick-runner.sh fetch-router-data.sh; do
             curl -fsSL --retry 2 -o ".pick-runner/scripts/${f}" "https://raw.githubusercontent.com/nathan-iel-tran/.github/${CHECKER_REF}/scripts/${f}"
           done
       - name: Pick runner
@@ -70,73 +70,13 @@ jobs:
           THRESHOLD_PCT: ${{ inputs.threshold_pct }}
           INCLUDED_MINUTES: ${{ inputs.included_minutes }}
         run: |
-          set -uo pipefail
-          work=$(mktemp -d)
-          runners_args=()
-          usage_args=()
-
-          api() {
-            curl -sS --retry 2 -o "$2" -w '%{http_code}' \
-              -H "Authorization: Bearer ${TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "$1"
-          }
-
-          fetch_runners() {
-            local page=1 code listed=0 total=0
-            echo '{"total_count":0,"runners":[]}' > "$work/runners.json"
-            while :; do
-              code=$(api "https://api.github.com/orgs/${ORG}/actions/runners?per_page=100&page=${page}" "$work/page.json") || {
-                runners_args=(--runners-error "runner list request failed: curl could not reach api.github.com")
-                return
-              }
-              if [ "$code" != "200" ]; then
-                runners_args=(--runners-error "runner list request failed: HTTP ${code}")
-                return
-              fi
-              if ! jq -s '{total_count: .[1].total_count, runners: (.[0].runners + .[1].runners)}' "$work/runners.json" "$work/page.json" > "$work/merged.json"; then
-                runners_args=(--runners-error "runner list response was not valid JSON")
-                return
-              fi
-              mv "$work/merged.json" "$work/runners.json"
-              listed=$(jq '.runners | length' "$work/runners.json")
-              total=$(jq '.total_count' "$work/runners.json")
-              if [ "$listed" -ge "$total" ] || [ "$page" -ge 10 ]; then
-                break
-              fi
-              page=$((page + 1))
-            done
-            runners_args=(--runners "$work/runners.json")
-          }
-
-          fetch_usage() {
-            local code
-            code=$(api "https://api.github.com/organizations/${ORG}/settings/billing/usage?year=$(date -u +%Y)&month=$(date -u +%-m)" "$work/usage.json") || {
-              usage_args=(--usage-error "billing usage request failed: curl could not reach api.github.com")
-              return
-            }
-            if [ "$code" != "200" ]; then
-              usage_args=(--usage-error "billing usage request failed: HTTP ${code}")
-              return
-            fi
-            usage_args=(--usage "$work/usage.json")
-          }
-
-          if [ -z "${TOKEN}" ]; then
-            runners_args=(--runners-error "RUNNER_ROUTER_TOKEN is not available to this workflow (pass the secret or use secrets: inherit)")
-            usage_args=(--usage-error "RUNNER_ROUTER_TOKEN is not available to this workflow (pass the secret or use secrets: inherit)")
-          elif ! command -v jq >/dev/null 2>&1; then
-            runners_args=(--runners-error "jq is not installed on the runner")
-            usage_args=(--usage-error "jq is not installed on the runner")
-          else
-            fetch_runners
-            fetch_usage
-          fi
-
+          set -euo pipefail
+          data="${RUNNER_TEMP}/runner-router"
+          mkdir -p "$data"
+          bash .pick-runner/scripts/fetch-router-data.sh --org "${ORG}" --out "$data"
           runner=$(bash .pick-runner/scripts/pick-runner.sh \
             --lane "${LANE}" --arm64-ok "${ARM64_OK}" --trusted "${TRUSTED}" \
             --threshold-pct "${THRESHOLD_PCT}" --included-minutes "${INCLUDED_MINUTES}" \
-            "${runners_args[@]}" "${usage_args[@]}")
+            --self "${RUNNER_NAME}" --data-dir "$data")
           echo "Picked runner: ${runner}"
           echo "runner=${runner}" >> "$GITHUB_OUTPUT"

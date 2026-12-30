@@ -16,7 +16,9 @@
 
 ## The pick job
 
-It runs on `["self-hosted","nuc-light"]`: a hosted runner would bill a minimum of one minute per job and spend the allowance it is protecting. It downloads `scripts/pick-runner.sh` at `ref`, calls `GET /orgs/{org}/actions/runners` (paged, 100 a page) and `GET /organizations/{org}/settings/billing/usage?year=&month=`, and sums `quantity` of the usage items whose `product` is `actions` and `unitType` is `Minutes`. That is gross minutes before the included allowance is deducted, which is what the threshold compares against. Billing is only read when no self-hosted runner is idle. The runner needs `jq`.
+It runs on `["self-hosted","nuc-light"]`: a hosted runner would bill a minimum of one minute per job and spend the allowance it is protecting. It downloads `scripts/pick-runner.sh` and `scripts/fetch-router-data.sh` at `ref`. The fetch script calls `GET /orgs/{org}/actions/runners` (paged, 100 a page, at most 10 pages) and `GET /organizations/{org}/settings/billing/usage?year=&month=`, passing the token to `curl` on stdin so it never appears in a process list. The pick script sums `quantity` of the usage items whose `product` is `actions` and `unitType` is `Minutes`. That is gross minutes before the included allowance is deducted, which is what the threshold compares against. Both calls always run, but billing only matters, and its errors only warn, when no self-hosted runner is idle. The runner needs `jq`.
+
+The pick job occupies a `nuc-light` runner while it runs, so the API reports that runner busy. The script is given the pick job's own runner name and counts it as idle for the light lane. The cost: when every `nuc-light` runner is busy with other work, the pick job, and with it every caller, waits in the queue behind them.
 
 ## Token
 
@@ -31,8 +33,8 @@ Callers must pass it: `secrets: inherit`, or `secrets: RUNNER_ROUTER_TOKEN: ${{ 
 
 ## Failure behaviour
 
-A missing token, an HTTP error, an unparseable response, a truncated runner list or a missing `jq` prints a `::warning::` annotation with the cause and returns the lane's self-hosted label (`["self-hosted","nuc"]` or `["self-hosted","nuc-light"]`), which is what callers hardcode today. The pick job does not fail. An invalid `lane` fails the job.
+A missing token, an HTTP error, an unparseable response, a truncated runner list or a missing `jq` prints a `::warning::` annotation with the cause and returns the lane's self-hosted label (`["self-hosted","nuc"]` or `["self-hosted","nuc-light"]`), which is what callers hardcode today. The pick job does not fail. An invalid `lane`, `threshold_pct` or `included_minutes` fails the job. So does a failed download of the two scripts, because without them there is nothing to run.
 
 ## Tests
 
-`bash tests/test-pick-runner.sh` runs `scripts/pick-runner.sh` against fixture JSON in `tests/fixtures/pick-runner/`.
+`bash tests/test-pick-runner.sh` runs `scripts/pick-runner.sh` against fixture JSON, and `scripts/fetch-router-data.sh` against a stub `curl`, both in `tests/fixtures/pick-runner/`. Run `actionlint` locally after changing the workflow; `.github/actionlint.yaml` declares the `nuc` and `nuc-light` labels.

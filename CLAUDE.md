@@ -15,12 +15,12 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 
 - `PULL_REQUEST_TEMPLATE.md`: the template.
 - `.github/workflows/`: `pr-template-check.yml` and `comment-check.yml` (both `workflow_call`, inputs `ref`, `runs_on`), `ci.yml` (tests, plus both checks on this repo's own PRs).
-- `pick-runner.yml` (`workflow_call`, runner router, see `docs/runner-router.md`) with `scripts/pick-runner.sh`.
+- `pick-runner.yml` (`workflow_call`, runner router, see `docs/runner-router.md`) with `scripts/pick-runner.sh` and `scripts/fetch-router-data.sh`; `.github/actionlint.yaml` declares the custom runner labels. Run `actionlint` after workflow edits.
 - `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`; `changelog.sh` (fragment tool).
 - `changelog.d/`: one fragment per PR, folded into `CHANGELOG.md` at release.
 - `tests/`: one plain-bash test file per script.
-- `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits).
-- `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `repo-docs`) and `config.yaml`.
+- `docs/`: `diagrams.md` and `diagrams/` (light/dark SVG pairs and their HTML sources), `checks.md` (rules, overrides, known limits), `runner-router.md` (pick-runner usage, token, failure behaviour).
+- `openspec/`: specs per capability (`pr-template`, `pr-body-check`, `pr-template-workflow`, `comment-check`, `comment-check-workflow`, `runner-router-workflow`, `repo-docs`) and `config.yaml`.
 
 ## Deploy
 
