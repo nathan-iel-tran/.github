@@ -1,0 +1,6 @@
+{
+  "usageItems": [
+    {"date": "2026-12-02T00:00:00Z", "product": "actions", "sku": "actions_linux", "quantity": 1000, "unitType": "Minutes", "pricePerUnit": 0.006, "grossAmount": 6, "discountAmount": 6, "netAmount": 0, "organizationName": "nathan-iel-tran", "repositoryName": "a"},
+    {"date": "2026-12-09T00:00:00Z", "product": "actions", "sku": "actions_linux", "quantity": 840, "unitType": "Minutes", "pricePerUnit": 0.006, "grossAmount": 5.04, "discountAmount": 5.04, "netAmount": 0, "organizationName": "nathan-iel-tran", "repositoryName": "b"}
+  ]
+}

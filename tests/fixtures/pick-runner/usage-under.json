@@ -1,0 +1,8 @@
+{
+  "usageItems": [
+    {"date": "2026-12-02T00:00:00Z", "product": "actions", "sku": "actions_linux", "quantity": 600, "unitType": "Minutes", "pricePerUnit": 0.006, "grossAmount": 3.6, "discountAmount": 3.6, "netAmount": 0, "organizationName": "nathan-iel-tran", "repositoryName": "a"},
+    {"date": "2026-12-09T00:00:00Z", "product": "actions", "sku": "actions_linux", "quantity": 400, "unitType": "Minutes", "pricePerUnit": 0.006, "grossAmount": 2.4, "discountAmount": 2.4, "netAmount": 0, "organizationName": "nathan-iel-tran", "repositoryName": "b"},
+    {"date": "2026-12-09T00:00:00Z", "product": "actions", "sku": "actions_storage", "quantity": 5000, "unitType": "GigabyteHours", "pricePerUnit": 0.0, "grossAmount": 0, "discountAmount": 0, "netAmount": 0, "organizationName": "nathan-iel-tran"},
+    {"date": "2026-12-09T00:00:00Z", "product": "copilot", "sku": "copilot_business", "quantity": 9000, "unitType": "UserMonths", "pricePerUnit": 19, "grossAmount": 19, "discountAmount": 0, "netAmount": 19, "organizationName": "nathan-iel-tran"}
+  ]
+}

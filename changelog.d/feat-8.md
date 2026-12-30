@@ -1,0 +1,1 @@
+Reusable `pick-runner.yml` workflow and `scripts/pick-runner.sh`: a first job that picks an idle self-hosted runner, else hosted while the month's Actions minutes are under a threshold, else `ryzen`, and falls back to the lane's self-hosted label with a warning when the token or an API call fails.

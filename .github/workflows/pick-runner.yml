@@ -1,0 +1,82 @@
+name: Pick runner
+
+on:
+  workflow_call:
+    inputs:
+      lane:
+        description: "heavy picks from the nuc runners, light from nuc-light."
+        required: true
+        type: string
+      arm64_ok:
+        description: "The job runs on arm64, so an idle oci-a1 runner may be picked (only with trusted: false)."
+        required: false
+        type: boolean
+        default: false
+      trusted:
+        description: "True when the job may use secrets; a trusted job never runs on oci-a1."
+        required: false
+        type: boolean
+        default: true
+      threshold_pct:
+        description: "Hosted runners are picked while this month's Actions minutes used are under this percent of included_minutes."
+        required: false
+        type: number
+        default: 92
+      included_minutes:
+        description: "Actions minutes included in the plan each month."
+        required: false
+        type: number
+        default: 2000
+      ref:
+        description: "nathan-iel-tran/.github ref to load the picker script from; pin the same SHA as the uses: line."
+        required: false
+        type: string
+        default: main
+    secrets:
+      RUNNER_ROUTER_TOKEN:
+        description: "Read-only token for the org runner list and billing usage report."
+        required: false
+    outputs:
+      runner:
+        description: "JSON for runs-on: a label array such as [\"self-hosted\",\"nuc\"], or \"ubuntu-latest\"."
+        value: ${{ jobs.pick.outputs.runner }}
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    runs-on: ["self-hosted", "nuc-light"]
+    timeout-minutes: 3
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Fetch picker
+        env:
+          CHECKER_REF: ${{ inputs.ref }}
+        run: |
+          mkdir -p .pick-runner/scripts
+          for f in pick-runner.sh fetch-router-data.sh; do
+            curl -fsSL --retry 2 -o ".pick-runner/scripts/${f}" "https://raw.githubusercontent.com/nathan-iel-tran/.github/${CHECKER_REF}/scripts/${f}"
+          done
+      - name: Pick runner
+        id: pick
+        env:
+          TOKEN: ${{ secrets.RUNNER_ROUTER_TOKEN }}
+          ORG: ${{ github.repository_owner }}
+          LANE: ${{ inputs.lane }}
+          ARM64_OK: ${{ inputs.arm64_ok }}
+          TRUSTED: ${{ inputs.trusted }}
+          THRESHOLD_PCT: ${{ inputs.threshold_pct }}
+          INCLUDED_MINUTES: ${{ inputs.included_minutes }}
+        run: |
+          set -euo pipefail
+          data="${RUNNER_TEMP}/runner-router"
+          mkdir -p "$data"
+          bash .pick-runner/scripts/fetch-router-data.sh --org "${ORG}" --out "$data"
+          runner=$(bash .pick-runner/scripts/pick-runner.sh \
+            --lane "${LANE}" --arm64-ok "${ARM64_OK}" --trusted "${TRUSTED}" \
+            --threshold-pct "${THRESHOLD_PCT}" --included-minutes "${INCLUDED_MINUTES}" \
+            --self "${RUNNER_NAME}" --data-dir "$data")
+          echo "Picked runner: ${runner}"
+          echo "runner=${runner}" >> "$GITHUB_OUTPUT"
