@@ -219,6 +219,14 @@ else
   fail "no total_count: $(ls "$data"), $(wc -l < "$stub/urls.log") urls"
 fi
 
+setup_merge_blocked() { fetch_ok; mkdir "$data/merged.json"; }
+run_stub setup_merge_blocked
+if grep -q 'could not be merged' "$data/runners.error" && [ ! -e "$data/runners.json" ] && [ "$(grep -c 'actions/runners' "$stub/urls.log")" = 1 ]; then
+  pass "a failed page merge writes an error and stops paging"
+else
+  fail "failed page merge: $(ls "$data"), $(grep -c 'actions/runners' "$stub/urls.log") requests"
+fi
+
 setup_endless() {
   fetch_ok
   sed 's/"total_count": 2/"total_count": 1000/' "$fx/runners-page-1.json" > "$stub/runners-1.json"
@@ -238,6 +246,23 @@ else
 fi
 
 no_jq_dir=$(mktemp -d)
+rm -rf "${data:?}"/* "${stub:?}"/*
+: > "$stub/urls.log"
+PATH="$no_jq_dir" STUB_DIR="$stub" TOKEN="secret-token" /bin/bash scripts/fetch-router-data.sh --org acme --out "$data" 2>"$errfile"
+if grep -q 'jq' "$data/runners.error" && grep -q 'jq' "$data/usage.error" && [ ! -s "$stub/urls.log" ]; then
+  pass "fetch without jq writes both errors naming jq and calls no API"
+else
+  fail "fetch without jq: $(ls "$data")"
+fi
+
+for args in "--out $data" "--org acme --out /nonexistent" "--org" "--org acme --bogus x --out $data"; do
+  read -r -a argv <<<"$args"
+  if TOKEN=t bash scripts/fetch-router-data.sh "${argv[@]}" >/dev/null 2>&1; then
+    fail "fetch rejects bad arguments: $args"
+  else
+    pass "fetch rejects bad arguments: $args"
+  fi
+done
 got=$(PATH="$no_jq_dir" /bin/bash scripts/pick-runner.sh --lane heavy --runners $fx/runners-nuc-idle.json --usage $fx/usage-under.json 2>"$errfile")
 if [ "$got" = "$NUC" ] && grep -q '^::warning::.*jq' "$errfile"; then
   pass "missing jq falls back with a warning"

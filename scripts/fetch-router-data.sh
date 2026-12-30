@@ -1,5 +1,5 @@
 #!/bin/bash
-set -uo pipefail
+set -euo pipefail
 
 org=""
 out=""
@@ -56,8 +56,12 @@ fetch_runners() {
       echo "runner list response was not valid runner JSON" > "$out/runners.error"
       return
     fi
-    jq -s '{total_count: .[1].total_count, runners: (.[0].runners + .[1].runners)}' "$out/runners.json" "$out/page.json" > "$out/merged.json"
-    mv "$out/merged.json" "$out/runners.json"
+    if ! jq -s '{total_count: .[1].total_count, runners: (.[0].runners + .[1].runners)}' "$out/runners.json" "$out/page.json" > "$out/merged.json" \
+      || ! mv "$out/merged.json" "$out/runners.json"; then
+      rm -f "$out/runners.json"
+      echo "runner list pages could not be merged" > "$out/runners.error"
+      return
+    fi
     listed=$(jq '.runners | length' "$out/runners.json")
     total=$(jq '.total_count' "$out/runners.json")
     if [ "$listed" -ge "$total" ] || [ "$page" -ge 10 ]; then
