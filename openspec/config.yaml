@@ -13,6 +13,7 @@ context: |
     - scripts/check-comments.sh + scripts/comment-scan.awk: the comment-check (added lines only)
     - tests/test-check-comments.sh: fixture tests for comment-check
     - tests/test-checker-fetch.sh: static test that each reusable workflow fetches exactly the script files it runs
+    - .github/workflows/pick-runner.yml + scripts/pick-runner.sh: runner router (reusable workflow); tests/test-pick-runner.sh runs it against fixtures in tests/fixtures/pick-runner/
     - .github/ISSUE_TEMPLATE/team-task.md: fleet default issue template; tests/test-issue-template.sh checks its headings
     - .github/workflows/comment-check.yml: reusable workflow for comment-check
     - .github/workflows/pr-template-check.yml: reusable workflow (workflow_call)

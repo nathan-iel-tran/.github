@@ -1,0 +1,9 @@
+{
+  "total_count": 2,
+  "runners": [
+    {"id": 1, "name": "nuc-1", "os": "linux", "status": "online", "busy": true,
+     "labels": [{"id": 1, "name": "self-hosted", "type": "read-only"}, {"id": 2, "name": "nuc", "type": "custom"}]},
+    {"id": 5, "name": "oci-a1-1", "os": "linux", "status": "online", "busy": false,
+     "labels": [{"id": 1, "name": "self-hosted", "type": "read-only"}, {"id": 5, "name": "oci-a1", "type": "custom"}]}
+  ]
+}

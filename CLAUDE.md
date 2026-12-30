@@ -5,7 +5,7 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 ## Stack and commands
 
 - bash (`#!/bin/bash`, `set -euo pipefail`) and awk only. GitHub Actions. No lint is configured and no dependencies may be added without asking.
-- Test: `bash tests/test-check-pr-body.sh`, `bash tests/test-check-comments.sh`, `bash tests/test-checker-fetch.sh` and `bash tests/test-issue-template.sh` and `bash tests/test-changelog.sh`; each must print `all passed`. CI runs all five.
+- Test: `bash tests/test-check-pr-body.sh`, `bash tests/test-check-comments.sh`, `bash tests/test-checker-fetch.sh` and `bash tests/test-issue-template.sh` and `bash tests/test-changelog.sh` and `bash tests/test-pick-runner.sh`; each must print `all passed`. CI runs them. `pick-runner.sh` also needs `jq`.
 - Specs: `openspec validate --all --strict`.
 - Changelog: never edit `CHANGELOG.md` in a PR. Add `changelog.d/<type-N>.md` with one line and no ID; `./scripts/changelog.sh next <feat|fix|docs|chore>` gives the ID; a branch named `<id>-<slug>` reserves it.
 - Template headings and checker pass/fail semantics are a fleet-wide contract. Add the failing test case first.
@@ -15,6 +15,7 @@ Fleet PR template, the reusable `pr-template` and `comment-check` workflows, and
 
 - `PULL_REQUEST_TEMPLATE.md`: the template.
 - `.github/workflows/`: `pr-template-check.yml` and `comment-check.yml` (both `workflow_call`, inputs `ref`, `runs_on`), `ci.yml` (tests, plus both checks on this repo's own PRs).
+- `pick-runner.yml` (`workflow_call`, runner router, see `docs/runner-router.md`) with `scripts/pick-runner.sh`.
 - `scripts/`: `check-pr-body.sh`; `check-comments.sh` with `comment-scan.awk`; `changelog.sh` (fragment tool).
 - `changelog.d/`: one fragment per PR, folded into `CHANGELOG.md` at release.
 - `tests/`: one plain-bash test file per script.
