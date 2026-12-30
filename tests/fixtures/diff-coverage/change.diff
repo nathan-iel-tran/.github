@@ -1,0 +1,35 @@
+diff --git a/README.md b/README.md
+index 1111111..2222222 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # demo
++docs only
+diff --git a/src/app.py b/src/app.py
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/src/app.py
+@@ -0,0 +1,10 @@
++import sys
++
++
++def run(argv):
++    if not argv:
++        return 1
++    name = argv[0]
++    if name == "bad":
++        raise ValueError(name)
++    return 0
+diff --git a/src/gen/api.py b/src/gen/api.py
+new file mode 100644
+index 0000000..4444444
+--- /dev/null
++++ b/src/gen/api.py
+@@ -0,0 +1,5 @@
++def a():
++    return 1
++def b():
++    return 2
++def c():
++    return 3

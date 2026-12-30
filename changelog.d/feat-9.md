@@ -1,0 +1,1 @@
+Reusable `diff-coverage.yml` workflow and `scripts/diff-coverage.sh`: reports changed executable lines that tests do not cover, from an lcov or Cobertura report, with `threshold`, `exclude` and a `warn` (default) or `enforce` mode.

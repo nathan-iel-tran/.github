@@ -1,0 +1,77 @@
+name: Diff coverage
+
+on:
+  workflow_call:
+    inputs:
+      coverage-file:
+        description: "Name of an artifact, uploaded earlier in the same run, that holds one lcov or Cobertura XML file."
+        required: true
+        type: string
+      threshold:
+        description: "Minimum percent of changed executable lines that tests cover."
+        required: false
+        type: number
+        default: 90
+      mode:
+        description: "warn annotates and passes; enforce fails the job under the threshold."
+        required: false
+        type: string
+        default: warn
+      exclude:
+        description: "Newline-separated globs of paths to leave out, such as generated or platform-specific code."
+        required: false
+        type: string
+        default: ""
+      ref:
+        description: "nathan-iel-tran/.github ref to load the script from; pin the same SHA as the uses: line."
+        required: false
+        type: string
+        default: main
+      runs_on:
+        description: "JSON runner label(s). Fleet default is the NUC; only this public repo overrides it."
+        required: false
+        type: string
+        default: '["self-hosted", "nuc"]'
+
+permissions:
+  contents: read
+
+env:
+  DIFF_COVER_VERSION: "12.1.1"
+
+jobs:
+  coverage:
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ inputs.coverage-file }}
+          path: ${{ runner.temp }}/diff-coverage-input
+      - name: Fetch script
+        env:
+          CHECKER_REF: ${{ inputs.ref }}
+        run: |
+          mkdir -p .diff-coverage/scripts
+          curl -fsSL --retry 2 -o .diff-coverage/scripts/diff-coverage.sh "https://raw.githubusercontent.com/nathan-iel-tran/.github/${CHECKER_REF}/scripts/diff-coverage.sh"
+      - name: Install diff-cover
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/diff-cover-venv"
+          "${RUNNER_TEMP}/diff-cover-venv/bin/pip" install --quiet "diff-cover==${DIFF_COVER_VERSION}"
+          echo "${RUNNER_TEMP}/diff-cover-venv/bin" >> "$GITHUB_PATH"
+      - name: Check changed lines are covered
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          INPUT_DIR: ${{ runner.temp }}/diff-coverage-input
+          THRESHOLD: ${{ inputs.threshold }}
+          MODE: ${{ inputs.mode }}
+          EXCLUDE: ${{ inputs.exclude }}
+        run: |
+          bash .diff-coverage/scripts/diff-coverage.sh \
+            --coverage "${INPUT_DIR}" --base "origin/${BASE_REF}" \
+            --threshold "${THRESHOLD}" --mode "${MODE}" --exclude "${EXCLUDE}"
