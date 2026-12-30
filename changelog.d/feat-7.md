@@ -1,0 +1,1 @@
+`pr-template` fails a Proof whose `pr-proof` line (`N ok, M FAIL, head <sha>`) is not a prefix of the PR head SHA, which the workflow passes in as `PR_HEAD_SHA` from the event payload; differing, short, non-hex or dirty heads fail, and a Proof with no `pr-proof` line (screenshots) is not compared. Callers get it on their next pin bump (OpenSpec proof-head-match).

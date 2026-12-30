@@ -1,7 +1,6 @@
 # Changelog
 
 ## Unreleased
-- feat-7: `pr-template` fails a Proof whose `pr-proof` line (`N ok, M FAIL, head <sha>`) is not a prefix of the PR head SHA, which the workflow passes in as `PR_HEAD_SHA` from the event payload; differing, short, non-hex or dirty heads fail (case, spacing, `head:` and a SHA on the next line do not hide a stale head; markdown around or text after a good SHA is fine; a short and a full SHA of one commit count as one), and a Proof with no `pr-proof` line (screenshots) is not compared. Callers get it on their next pin bump (OpenSpec proof-head-match).
 - chore-5: `pr-template` skips only `dependabot[bot]` instead of every `Bot` user type, so App bots and team-engine PRs are checked. Callers get it on their next pin bump (OpenSpec template-check-bots).
 - feat-6: `.github/ISSUE_TEMPLATE/team-task.md` gives fleet repos a Team task issue form with the chief card's headings (Goal, Acceptance, Context, Assumptions, Out of scope); `tests/test-issue-template.sh` guards the headings (OpenSpec team-task-template).
 - feat-5: `pr-template` fails a Proof whose summary counts (`36 ok`, `77 suites pass`) do not appear in the output pasted inside its `<details>` block; zero counts and Proofs with no details block are not compared (OpenSpec proof-counts-in-output).
